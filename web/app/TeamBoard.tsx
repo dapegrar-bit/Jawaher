@@ -28,7 +28,7 @@ export default function TeamBoard({cid,role,dashboard,go,request}:Props){
    try{await request(path,{method:'POST',body:JSON.stringify(payload)});setData(await request(path));setMessage('تم الحفظ');return true}
    catch(e){setError((e as Error).message);return false}finally{setBusy(false)}
  }
- const news=data?.items.filter(v=>v.kind!=='task')||[],tasks=data?.items.filter(v=>v.kind==='task')||[];
+ const news=data?.items.filter(v=>v.kind!=='task'&&!v.closed)||[],tasks=data?.items.filter(v=>v.kind==='task')||[];
  const current=news[index%Math.max(1,news.length)];
  useEffect(()=>{if(news.length<2)return;const t=setInterval(()=>setIndex(i=>i+1),10000);return ()=>clearInterval(t)},[news.length]);
  const visible=tasks.filter(t=>(filter==='all'||(filter==='done')===t.closed)&&(`${t.body} ${t.email}`).toLowerCase().includes(search.toLowerCase()));

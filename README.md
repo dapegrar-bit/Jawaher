@@ -12,3 +12,6 @@ docker compose up -d db redis api web
 ```
 
 افتحي http://localhost:3000. كل تسجيل جديد ينشئ منشأة مستقلة. تشمل الحزمة مصادر وائم المرجعية داخل management. مسار النشر المعتمد هو تطبيق web والخادم api.
+
+## Crystal Edition
+افتح `Crystal-Preview.html` مباشرة في المتصفح لمعاينة التصميم والتفاعلات ببيانات افتراضية. ملفات `web` و`api` تتضمن التعديلات الفعلية. راجع `docs/CRYSTAL_RELEASE.md` لنطاق الإصدار والقيود.

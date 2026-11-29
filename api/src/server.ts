@@ -300,10 +300,10 @@ class JawaherService {
       credit:(totalCredit/100n)+'.'+(totalCredit%100n).toString().padStart(2,'0')}};
   }
   async board(req:Request,cid:string) {
-    await this.allow(req,cid);
+    const {role}=await this.allow(req,cid);
     const items=await this.db.pool.query(`SELECT b.id,b.kind,b.body,b.closed,b.created_at,u.email
       FROM team_board b JOIN app_users u ON u.id=b.author_id
-      WHERE b.company_id=$1 AND (b.kind='task' OR NOT b.closed) ORDER BY b.created_at DESC`,[cid]);
+      WHERE b.company_id=$1 AND (b.kind='task' OR NOT b.closed OR $2='owner') ORDER BY b.created_at DESC`,[cid,role]);
     const alerts=await this.db.pool.query(`SELECT count(*) FILTER(WHERE status='draft')::int AS review,
       count(*) FILTER(WHERE status='draft' AND p.ends_on < (now() AT TIME ZONE 'Asia/Riyadh')::date)::int AS late,
       count(*) FILTER(WHERE status='posted' AND posted_at >= now()-interval '7 days')::int AS recent
