@@ -237,6 +237,44 @@ class JawaherService {
       return {id:jid,status:'posted'};
     });
   }
+  async ledger(req:Request,cid:string,aid:string,from:string,to:string) {
+    await this.allow(req,cid);
+    ensure(isUuid(aid) && dateOnly(from)<=dateOnly(to),'راجعي الحساب والفترة');
+    const r=await this.db.pool.query(`WITH movements AS (
+      SELECT l.id,j.id AS entry,j.entry_date,j.created_at,j.memo,l.debit,l.credit,
+        SUM(l.debit-l.credit) OVER (ORDER BY j.entry_date,j.created_at,j.id,l.id) AS balance
+      FROM journal_lines l JOIN journal_entries j ON j.id=l.entry_id AND j.company_id=l.company_id
+      WHERE l.company_id=$1 AND l.account_id=$2 AND j.status='posted' AND j.entry_date<=$4
+    ) SELECT a.code,a.name,
+      COALESCE((SELECT SUM(debit-credit) FROM movements WHERE entry_date<$3),0)::text AS opening,
+      COALESCE((SELECT SUM(debit-credit) FROM movements),0)::text AS closing,
+      COALESCE((SELECT json_agg(json_build_object('entry',entry,'date',entry_date,'memo',memo,
+        'debit',debit::text,'credit',credit::text,'balance',balance::text) ORDER BY entry_date,created_at,entry,id)
+        FROM movements WHERE entry_date>=$3), '[]'::json) AS rows
+      FROM accounts a WHERE a.company_id=$1 AND a.id=$2`,[cid,aid,from,to]);
+    if(!r.rowCount) throw new NotFoundException('الحساب غير موجود');
+    return r.rows[0];
+  }
+  async assistant(req:Request,cid:string,question:unknown){
+    await this.allow(req,cid);
+    const q=nonempty(question,'السؤال',450);
+    const r=await this.db.pool.query(`SELECT count(*) FILTER(WHERE status='draft')::int AS drafts,
+      count(*) FILTER(WHERE status='posted')::int AS posted FROM journal_entries WHERE company_id=$1`,[cid]);
+    const {drafts,posted}=r.rows[0];
+    const model=process.env.ASSISTANT_MODEL;
+    if(model){
+      try{
+        const response=await fetch('http://ollama:11434/api/generate',{method:'POST',redirect:'error',
+          headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(50000),
+          body:JSON.stringify({model,stream:false,system:'أنت مساعد قراءة لبرنامج ميزان جواهر. أجب بالعربية باختصار. الأرقام المتاحة هي عدد المسودات والقيود المرحلة فقط. لا تدّع تنفيذ إجراءات، ولا تقدم حكمًا قانونيًا أو ضريبيًا.',prompt:JSON.stringify({question:q,drafts,posted}),options:{num_predict:240}})});
+        if(response.ok){const result=await response.json();if(typeof result.response==='string' && result.response.trim())return {mode:'نموذج ذكاء اصطناعي محلي',text:result.response.slice(0,4000)};}
+      }catch{/* Keep the accounting guide available when the local model is offline. */}
+    }
+    if(/قانون|عقد|امتثال|ضريب/.test(q))return {mode:'دليل مدمج',text:'افتحي مسار المراجعة القانونية والامتثال لتجميع المستندات ومراجعة أثرها المحاسبي مع المختص.',target:'services'};
+    if(/ذمم|تحصيل|عميل/.test(q))return {mode:'دليل مدمج',text:'ابدئي بتقرير أعمار الذمم لتحديد المستحقات، ثم راجعي الفاتورة والدفعات المسجلة قبل متابعة التحصيل.',target:'aging'};
+    if(/رصيد|حساب|أستاذ/.test(q))return {mode:'دليل مدمج',text:'اختاري الحساب وفترة التقرير في دفتر الأستاذ. يظهر رصيد البداية ثم الحركات المرحلة وأثر كل حركة في الرصيد.',target:'ledger'};
+    return {mode:'دليل مدمج',text:`تضم المنشأة ${drafts} مسودة و${posted} قيدًا مرحّلًا. راجعي مسودات اليومية قبل إعداد ميزان المراجعة. أستطيع أيضًا إرشادك إلى كشف حساب أو متابعة الذمم أو مسار الامتثال.`,target:'journals'};
+  }
   async trialBalance(req:Request,cid:string,asOf?:string) {
     await this.allow(req,cid);
     const through=asOf?dateOnly(asOf):new Date().toISOString().slice(0,10);
@@ -310,6 +348,8 @@ class JawaherController {
   @Post('companies/:cid/journals') createJournal(@Req() req:Request,@Param('cid') c:string,@Body() body:any){return this.app.createJournal(req,c,body);}
   @Get('companies/:cid/journals/:jid') journal(@Req() req:Request,@Param('cid') c:string,@Param('jid') j:string){return this.app.journalDetail(req,c,j);}
   @Post('companies/:cid/journals/:jid/post') postJournal(@Req() req:Request,@Param('cid') c:string,@Param('jid') j:string){return this.app.postJournal(req,c,j);}
+  @Get('companies/:cid/ledger/:aid') ledger(@Req() req:Request,@Param('cid') c:string,@Param('aid') a:string,@Query('from') f:string,@Query('to') t:string){return this.app.ledger(req,c,a,f,t);}
+  @Post('companies/:cid/assistant') async assistant(@Req() req:Request,@Param('cid') c:string,@Body() b:any){const u=await this.app.who(req);await this.limiter.check(req,'assistant',u.id);return this.app.assistant(req,c,b?.question);}
   @Get('companies/:cid/reports/trial-balance') trial(@Req() req:Request,@Param('cid') c:string,@Query('asOf') asOf?:string){return this.app.trialBalance(req,c,asOf);}
   @Get('companies/:cid/audit') audit(@Req() req:Request,@Param('cid') c:string){return this.app.audit(req,c);}
 }

@@ -1,4 +1,5 @@
 'use client';
+import {Ledger,ServiceTracks,Assistant} from './FinanceDesk';
 import CommerceWorkspace from './commerce';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -9,7 +10,7 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
@@ -17,6 +18,9 @@ const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'dashboard',icon:'◫',label:'الرئيسية',detail:'ملخص المنشأة'},
+  {key:'services',icon:'⌘',label:'مسارات الخدمات',detail:'المحاسبة والامتثال والإدارة'},
+  {key:'assistant',icon:'✦',label:'مساعد الذكاء الاصطناعي',detail:'بصيرة · الأسئلة المحاسبية'},
+  {key:'ledger',icon:'▥',label:'دفتر الأستاذ',detail:'كشف حركة حساب خلال فترة'},
   {key:'accounts',icon:'▦',label:'دليل الحسابات',detail:'شجرة الحسابات'},
   {key:'journals',icon:'▤',label:'القيود اليومية',detail:'مسودات وترحيل'},
   {key:'trial',icon:'▥',label:'ميزان المراجعة',detail:'التقارير المالية'},
@@ -52,6 +56,9 @@ export default function Home(){
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState('');
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [companies,setCompanies]=useState<Company[]>([]),[company,setCompany]=useState<Company|null>(null),[tab,setTab]=useState<Tab>('dashboard');
+  const [ledgerAccount,setLedgerAccount]=useState('');
+  const go=(k:string)=>{if(NAV.some(n=>n.key===k)){setTab(k as Tab);setNotice('');}};
+  useEffect(()=>{if(user){const follow=()=>{const k=location.hash.slice(1);if(NAV.some(n=>n.key===k))setTab(k as Tab);};follow();window.addEventListener('hashchange',follow);return ()=>window.removeEventListener('hashchange',follow);}},[user]);
   const [accounts,setAccounts]=useState<Account[]>([]),[periods,setPeriods]=useState<Period[]>([]);
   const [journals,setJournals]=useState<Journal[]>([]),[trial,setTrial]=useState<Trial|null>(null),[audit,setAudit]=useState<Audit[]>([]);
   const [dashboard,setDashboard]=useState({accounts:0,posted_journals:0,draft_journals:0});
@@ -143,7 +150,7 @@ export default function Home(){
       <button className="primary wide" disabled={busy}>{busy?'جارٍ المعالجة...':authMode==='register'?'إنشاء الحساب والمنشأة':'تسجيل الدخول'} <span>←</span></button>
       <div className="switch-auth">{authMode==='register'?'لديك حساب بالفعل؟':'ليس لديك حساب؟'} <button type="button" className="link-btn" onClick={()=>{setAuthMode(authMode==='register'?'login':'register');setNotice('')}}>{authMode==='register'?'تسجيل الدخول':'إنشاء حساب'}</button></div>
       <small className="auth-disclaimer">بيانات تدريبية فقط · لا تستخدم بيانات أو فواتير عملاء حقيقية في بيئة التطوير.</small>
-    </form></div>
+    </form></div><footer className="auth-credit">© ميزان جواهر · إصدار 1.0  - بنية تجريبية غير مخصصة للعمليات المالية الحقيقية - تنفيذ بايدي سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
   </div>;
   return <div className="app-shell">
     <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">ج</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
@@ -151,14 +158,17 @@ export default function Home(){
       <div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a><div className="sidebar-label">الإدارة المالية</div>
       <nav aria-label="القائمة الرئيسية">{NAV.map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="sidebar-support"><span>✦</span><b>جواهر بصيرة</b><small>مساعد الذكاء الاصطناعي · قريبًا</small></div><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
+      <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
     <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><span className="env-label">بيئة تطوير</span><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       <div className="development-banner"><span className="warn-icon">!</span><span><b>نسخة أولية للتطوير والاختبار</b> — تعمل كوحدات محاسبة تجريبية، لكنها ليست معتمدة للعمليات المالية الفعلية أو التكامل الضريبي ZATCA.</span></div>
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
-      {tab==='dashboard'&&<>
+      {company&&tab==='services'&&<ServiceTracks owner={company.role==='owner'} go={go}/>}
+      {company&&tab==='assistant'&&<Assistant key={company.id} cid={company.id} go={go}/>}
+      {company&&tab==='ledger'&&<Ledger key={company.id} cid={company.id} initial={ledgerAccount} accounts={accounts}/>}
+      {tab==='dashboard'&&<><div className="shortcuts">{NAV.filter(n=>['ledger','services','assistant'].includes(n.key)).map(n=><button key={n.key} onClick={()=>go(n.key)}><b>{n.icon}</b>{n.label} ←</button>)}</div>
         <div className="stat-grid">
           <div className="stat-card"><div className="stat-header"><span>الحسابات المسجلة</span><span className="stat-icon">▦</span></div><div className="stat-value">{dashboard.accounts}</div><small>حسابًا في دليل المنشأة</small></div>
           <div className="stat-card"><div className="stat-header"><span>القيود المرحلة</span><span className="stat-icon">✓</span></div><div className="stat-value">{dashboard.posted_journals}</div><small>عمليات معتمدة</small></div>
@@ -183,12 +193,12 @@ export default function Home(){
       <small className="helptext">أدخلي مبلغًا في المدين أو الدائن بكل سطر، ويجب أن يكون مجموع الطرفين متساويًا. يعتمد الخادم الحساب الدقيق.</small></form>}
       {journals.length?<div className="table-wrap"><table><thead><tr><th>التاريخ</th><th>وصف القيد</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>{journals.map(j=><tr key={j.id}><td>{j.entry_date}</td><td><b>{j.memo}</b></td><td>{money(j.total)} ر.س</td><td><span className={`status ${j.status==='posted'?'posted':'draft'}`}>{j.status==='posted'?'مرحّل':'مسودة'}</span></td><td>{j.status==='draft'&&canWrite?<button className="small-primary" disabled={busy} onClick={()=>postJournal(j.id)}>ترحيل القيد</button>:<span className="muted">—</span>}</td></tr>)}</tbody></table></div>:<Empty title="لا توجد قيود مسجلة" description="اضغطي إنشاء قيد لإضافة أول قيد يومية إلى منشأتك."/>}</section>}
       {tab==='trial'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>ميزان المراجعة</h3><p>أرصدة القيود المرحلة حتى التاريخ المحدد</p></div><div className="date-filter"><label htmlFor="as-of">حتى تاريخ</label><input id="as-of" type="date" value={asOf} onChange={e=>setAsOf(e.target.value)}/></div></div>
-      <div className="table-wrap"><table><thead><tr><th>الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>{trial?.rows.map(r=><tr key={r.id}><td className="code-col">{r.code}</td><td>{r.name}</td><td>{money(r.debitBalance)}</td><td>{money(r.creditBalance)}</td></tr>)}</tbody><tfoot><tr><td colSpan={2}>الإجمالي</td><td>{money(trial?.totals.debit)}</td><td>{money(trial?.totals.credit)}</td></tr></tfoot></table></div>
+      <div className="table-wrap"><table><thead><tr><th>الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>{trial?.rows.map(r=><tr key={r.id}><td className="code-col">{r.code}</td><td><button className="text-action" onClick={()=>{setLedgerAccount(r.id);go('ledger');}}>{r.name} ↗</button></td><td>{money(r.debitBalance)}</td><td>{money(r.creditBalance)}</td></tr>)}</tbody><tfoot><tr><td colSpan={2}>الإجمالي</td><td>{money(trial?.totals.debit)}</td><td>{money(trial?.totals.credit)}</td></tr></tfoot></table></div>
       <div className="report-note">هذا التقرير تجريبي وبعملة الريال فقط. رصيد كل حساب هو صافي المدين والدائن حتى التاريخ.</div></section>}
       {tab==='audit'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>سجل التدقيق</h3><p>تاريخ إنشاء الحسابات والقيود والترحيل</p></div><span className="env-label">آخر 50 حدثًا</span></div>
       {audit.length?<div className="audit-list">{audit.map((a,i)=><div key={i} className="audit-row"><span className="audit-bullet">●</span><div><b>{a.event==='journal.posted'?'ترحيل قيد يومية':a.event==='journal.drafted'?'إنشاء مسودة قيد':a.event==='account.created'?'إضافة حساب':a.event==='company.created'?'إنشاء منشأة':a.event}</b><small>{a.email}</small></div><time>{new Date(a.created_at).toLocaleString('ar-SA')}</time></div>)}</div>:<Empty title="لا توجد أحداث" description="ستظهر العمليات المالية المسجلة هنا."/>}</section>}
       {company&&(['contacts','catalog','sales','purchases','financial','aging','bridge','insights','compliance','settings'] as Tab[]).includes(tab)&&<CommerceWorkspace key={company.id+':'+tab} companyId={company.id} canWrite={canWrite} tab={tab as any} isOwner={company?.role==='owner'} notify={setNotice}/>}
-      <footer className="app-footer">© ميزان جواهر · إصدار Starter 1.0 · بنية تجريبية غير مخصصة للعمليات المالية الحقيقية</footer>
+      <footer className="app-footer">© ميزان جواهر · إصدار 1.0  - بنية تجريبية غير مخصصة للعمليات المالية الحقيقية - تنفيذ بايدي سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
       </main></div>
   </div>;
 }

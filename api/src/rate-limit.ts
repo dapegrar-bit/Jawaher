@@ -18,11 +18,11 @@ export class AuthRateLimiter {
     return client;
   }
   // Fixed window protects auth endpoints across multiple API instances.
-  async check(req:Request, purpose:'login'|'register',principal:string):Promise<void> {
+  async check(req:Request, purpose:'login'|'register'|'assistant',principal:string):Promise<void> {
     const addr = req.ip || req.socket.remoteAddress || 'unknown';
     const identity=createHash('sha256').update(principal.trim().toLowerCase().slice(0,254)).digest('hex').slice(0,24);
     const key = `jawaher:auth:${purpose}:${addr}:${identity}`;
-    const max = purpose==='login' ? 8 : 4;
+    const max = purpose==='assistant' ? 30 : purpose==='login' ? 8 : 4;
     if (process.env.REDIS_URL) {
       try {
         const redis=await this.connect();

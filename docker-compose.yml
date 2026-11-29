@@ -35,6 +35,7 @@ services:
       DATABASE_URL: postgresql://jawaher:${POSTGRES_PASSWORD}@db:5432/jawaher_mizan
       WEB_ORIGIN: http://localhost:3000
       REDIS_URL: redis://redis:6379
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
       PG_POOL_SIZE: 5
       COOKIE_SECURE: 'false'
       ZATCA_SIM_ENABLED: 'false'
@@ -58,6 +59,12 @@ services:
       - '127.0.0.1:3000:3000'
     depends_on:
       - api
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    profiles: ['ai']
+    volumes:
+      - jawaher_models:/root/.ollama
   migrate:
     build:
       context: .
@@ -70,5 +77,6 @@ services:
       db:
         condition: service_healthy
 volumes:
+  jawaher_models:
   jawaher_pgdata:
   jawaher_redis:

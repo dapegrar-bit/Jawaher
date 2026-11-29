@@ -135,7 +135,7 @@ async function handler(
       body,
       redirect: 'manual',
       cache: 'no-store',
-      signal: AbortSignal.timeout(20000)
+      signal: AbortSignal.timeout(path.at(-1)==='assistant' ? 55000 : 20000)
     });
 
     const outHeaders = new Headers();
