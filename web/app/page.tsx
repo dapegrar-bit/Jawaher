@@ -1,4 +1,5 @@
 'use client';
+import {ReportsHub,downloadTable} from './ReportsHub';
 import TeamBoard from './TeamBoard';
 import Academy from './Academy';
 import {Ledger,ServiceTracks,Assistant} from './FinanceDesk';
@@ -12,7 +13,7 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
@@ -20,6 +21,7 @@ const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'dashboard',icon:'◫',label:'الرئيسية',detail:'ملخص المنشأة'},
+  {key:'reports',icon:'▦',label:'مركز التقارير',detail:'التقارير المحاسبية والإدارية والرقابية'},
   {key:'academy',icon:'◈',label:'أكاديمية جواهر',detail:'دليل استخدام المنصة خطوة بخطوة'},
   {key:'services',icon:'⌘',label:'مسارات الخدمات',detail:'المحاسبة والامتثال والإدارة'},
   {key:'assistant',icon:'✦',label:'مساعد الذكاء الاصطناعي',detail:'بصيرة · الأسئلة المحاسبية'},
@@ -130,6 +132,8 @@ export default function Home(){
     }catch(e){setNotice((e as Error).message)}finally{setBusy(false)}
   }
   useEffect(()=>{if(!user)return;const check=async()=>{try{const active=await request("/auth/me");if(active.id!==user.id)window.location.replace("/");}catch{window.location.replace("/");}};const focus=()=>{if(!document.hidden)void check();};const timer=setInterval(check,60000);document.addEventListener("visibilitychange",focus);return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",focus);};},[user]);
+  const [journalSearch,setJournalSearch]=useState(''),[journalStatus,setJournalStatus]=useState('');
+  const visibleJournals=journals.filter(j=>(!journalStatus||j.status===journalStatus)&&j.memo.includes(journalSearch.trim()));
   const canWrite=company?.role!=='viewer';
   const currentTitle=NAV.find(x=>x.key===tab)?.label;
   const activeAccounts=useMemo(()=>accounts.filter(a=>a.active&&a.postable),[accounts]);
@@ -168,12 +172,13 @@ export default function Home(){
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       
       {company&&<TeamBoard key={company.id} cid={company.id} role={company.role} dashboard={tab==='dashboard'} request={request} go={go}/>}
+      {tab==='reports'&&<ReportsHub go={go}/>}
       {tab==='academy'&&<Academy go={go}/>}
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
       {company&&tab==='services'&&<ServiceTracks owner={company.role==='owner'} go={go}/>}
       {company&&tab==='assistant'&&<Assistant key={company.id} cid={company.id} go={go}/>}
       {company&&tab==='ledger'&&<Ledger key={company.id} cid={company.id} initial={ledgerAccount} accounts={accounts}/>}
-      {tab==='dashboard'&&<><div className="shortcuts">{NAV.filter(n=>['ledger','services','assistant'].includes(n.key)).map(n=><button key={n.key} onClick={()=>go(n.key)}><b>{n.icon}</b>{n.label} ←</button>)}</div>
+      {tab==='dashboard'&&<><div className="shortcuts">{NAV.filter(n=>['reports','ledger','academy'].includes(n.key)).map(n=><button key={n.key} onClick={()=>go(n.key)}><b>{n.icon}</b>{n.label} ←</button>)}</div>
         <div className="stat-grid">
           <div className="stat-card"><div className="stat-header"><span>الحسابات المسجلة</span><span className="stat-icon">▦</span></div><div className="stat-value">{dashboard.accounts}</div><small>حسابًا في دليل المنشأة</small></div>
           <div className="stat-card"><div className="stat-header"><span>القيود المرحلة</span><span className="stat-icon">✓</span></div><div className="stat-value">{dashboard.posted_journals}</div><small>عمليات معتمدة</small></div>
@@ -196,8 +201,9 @@ export default function Home(){
       <div className="journal-lines"><div className="journal-line heading"><span>الحساب</span><span>مدين (ر.س)</span><span>دائن (ر.س)</span><span></span></div>{lines.map((l,i)=><div key={i} className="journal-line"><select required aria-label={`الحساب للسطر ${i+1}`} value={l.accountId} onChange={e=>setLines(old=>old.map((x,j)=>j===i?{...x,accountId:e.target.value}:x))}><option value="">اختاري الحساب</option>{activeAccounts.map(a=><option value={a.id} key={a.id}>{a.code} — {a.name}</option>)}</select><input aria-label={`المدين للسطر ${i+1}`} inputMode="decimal" placeholder="0.00" value={l.debit} onChange={e=>setLines(old=>old.map((x,j)=>j===i?{...x,debit:e.target.value}:x))}/><input aria-label={`الدائن للسطر ${i+1}`} inputMode="decimal" placeholder="0.00" value={l.credit} onChange={e=>setLines(old=>old.map((x,j)=>j===i?{...x,credit:e.target.value}:x))}/><button type="button" aria-label="حذف السطر" disabled={lines.length<=2} onClick={()=>setLines(old=>old.filter((_,j)=>j!==i))} className="remove">×</button></div>)}</div>
       <div className="form-actions"><button type="button" className="secondary" onClick={()=>setLines(old=>[...old,{accountId:'',debit:'',credit:''}])}>＋ إضافة سطر</button><button type="submit" disabled={busy} className="primary">{busy?'جارٍ الحفظ...':'حفظ كمسودة'}</button></div>
       <small className="helptext">أدخلي مبلغًا في المدين أو الدائن بكل سطر، ويجب أن يكون مجموع الطرفين متساويًا. يعتمد الخادم الحساب الدقيق.</small></form>}
-      {journals.length?<div className="table-wrap"><table><thead><tr><th>التاريخ</th><th>وصف القيد</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>{journals.map(j=><tr key={j.id}><td>{j.entry_date}</td><td><b>{j.memo}</b></td><td>{money(j.total)} ر.س</td><td><span className={`status ${j.status==='posted'?'posted':'draft'}`}>{j.status==='posted'?'مرحّل':'مسودة'}</span></td><td>{j.status==='draft'&&canWrite?<button className="small-primary" disabled={busy} onClick={()=>postJournal(j.id)}>ترحيل القيد</button>:<span className="muted">—</span>}</td></tr>)}</tbody></table></div>:<Empty title="لا توجد قيود مسجلة" description="اضغطي إنشاء قيد لإضافة أول قيد يومية إلى منشأتك."/>}</section>}
-      {tab==='trial'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>ميزان المراجعة</h3><p>أرصدة القيود المرحلة حتى التاريخ المحدد</p></div><div className="date-filter"><label htmlFor="as-of">حتى تاريخ</label><input id="as-of" type="date" value={asOf} onChange={e=>setAsOf(e.target.value)}/></div></div>
+      <div className="report-filters"><label>البحث في آخر ١٠٠ قيد<input type="search" value={journalSearch} onChange={e=>setJournalSearch(e.target.value)} placeholder="اكتبي جزءًا من البيان"/></label><label>حالة القيد<select value={journalStatus} onChange={e=>setJournalStatus(e.target.value)}><option value="">جميع الحالات</option><option value="draft">مسودة</option><option value="posted">مرحّل</option></select></label><button disabled={!visibleJournals.length} onClick={()=>downloadTable('القيود اليومية',[['التاريخ','البيان','الإجمالي','الحالة'],...visibleJournals.map(j=>[j.entry_date.slice(0,10),j.memo,j.total,j.status==='posted'?'مرحّل':'مسودة'])])}>تصدير النتائج CSV</button></div>
+      {visibleJournals.length?<div className="table-wrap"><table><thead><tr><th>التاريخ</th><th>وصف القيد</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>{visibleJournals.map(j=><tr key={j.id}><td>{j.entry_date}</td><td><b>{j.memo}</b></td><td>{money(j.total)} ر.س</td><td><span className={`status ${j.status==='posted'?'posted':'draft'}`}>{j.status==='posted'?'مرحّل':'مسودة'}</span></td><td>{j.status==='draft'&&canWrite?<button className="small-primary" disabled={busy} onClick={()=>postJournal(j.id)}>ترحيل القيد</button>:<span className="muted">—</span>}</td></tr>)}</tbody></table></div>:<Empty title="لا توجد قيود مطابقة" description="راجعي حالة القيد أو عبارة البحث."/>}</section>}
+      {tab==='trial'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>ميزان المراجعة</h3><p>أرصدة القيود المرحلة حتى التاريخ المحدد</p></div><div className="date-filter"><button className="text-action" disabled={!trial||trial.asOf!==asOf} onClick={()=>trial&&downloadTable('ميزان المراجعة '+trial.asOf,[['رقم الحساب','اسم الحساب','مدين','دائن'],...trial.rows.map(r=>[r.code,r.name,r.debitBalance,r.creditBalance]),['','الإجمالي',trial.totals.debit,trial.totals.credit]])}>تصدير الميزان CSV</button><label htmlFor="as-of">حتى تاريخ</label><input id="as-of" type="date" value={asOf} onChange={e=>setAsOf(e.target.value)}/></div></div>
       <div className="table-wrap"><table><thead><tr><th>الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th></tr></thead><tbody>{trial?.rows.map(r=><tr key={r.id}><td className="code-col">{r.code}</td><td><button className="text-action" onClick={()=>{setLedgerAccount(r.id);go('ledger');}}>{r.name} ↗</button></td><td>{money(r.debitBalance)}</td><td>{money(r.creditBalance)}</td></tr>)}</tbody><tfoot><tr><td colSpan={2}>الإجمالي</td><td>{money(trial?.totals.debit)}</td><td>{money(trial?.totals.credit)}</td></tr></tfoot></table></div>
       </section>}
       {tab==='audit'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>سجل التدقيق</h3><p>تاريخ إنشاء الحسابات والقيود والترحيل</p></div><span className="env-label">آخر 50 حدثًا</span></div>
