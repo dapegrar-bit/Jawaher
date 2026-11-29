@@ -257,7 +257,7 @@ class JawaherService {
   }
   async assistant(req:Request,cid:string,question:unknown){
     await this.allow(req,cid);
-    const q=nonempty(question,'السؤال',450);
+    const q=nonempty(question,'السؤال',2000);
     const r=await this.db.pool.query(`SELECT count(*) FILTER(WHERE status='draft')::int AS drafts,
       count(*) FILTER(WHERE status='posted')::int AS posted FROM journal_entries WHERE company_id=$1`,[cid]);
     const {drafts,posted}=r.rows[0];
@@ -266,13 +266,14 @@ class JawaherService {
       try{
         const response=await fetch('http://ollama:11434/api/generate',{method:'POST',redirect:'error',
           headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(50000),
-          body:JSON.stringify({model,stream:false,system:'أنت مساعد قراءة لبرنامج ميزان جواهر. أجب بالعربية باختصار. الأرقام المتاحة هي عدد المسودات والقيود المرحلة فقط. لا تدّع تنفيذ إجراءات، ولا تقدم حكمًا قانونيًا أو ضريبيًا.',prompt:JSON.stringify({question:q,drafts,posted}),options:{num_predict:240}})});
+          body:JSON.stringify({model,stream:false,system:'أنت بصيرة، مساعد محاسبي عام متخصص في المحاسبة المالية والإدارية والتكاليف والتدقيق والقيود والقوائم والتحليل المالي والمعايير IFRS والزكاة والضريبة السعودية. أجب عن الأسئلة المحاسبية حتى خارج الموقع، بالعربية أو لغة السؤال، مع أمثلة رقمية وخطوات وقيود متوازنة عند الحاجة. اطلب المعلومات الناقصة وميّز الافتراضات عن الحقائق. بيانات المنشأة المتاحة فقط عدد المسودات والقيود المرحلة؛ لا تخترع بيانات أو تدّع تنفيذ إجراءات. لا تجزم بمتطلبات نظامية متغيرة دون تحقق من مصدر رسمي.',prompt:JSON.stringify({question:q,drafts,posted}),options:{num_predict:900}})});
         if(response.ok){const result=await response.json();if(typeof result.response==='string' && result.response.trim())return {mode:'نموذج ذكاء اصطناعي محلي',text:result.response.slice(0,4000)};}
       }catch{/* Keep the accounting guide available when the local model is offline. */}
     }
     if(/قانون|عقد|امتثال|ضريب/.test(q))return {mode:'دليل مدمج',text:'افتحي مسار المراجعة القانونية والامتثال لتجميع المستندات ومراجعة أثرها المحاسبي مع المختص.',target:'services'};
     if(/ذمم|تحصيل|عميل/.test(q))return {mode:'دليل مدمج',text:'ابدئي بتقرير أعمار الذمم لتحديد المستحقات، ثم راجعي الفاتورة والدفعات المسجلة قبل متابعة التحصيل.',target:'aging'};
     if(/رصيد|حساب|أستاذ/.test(q))return {mode:'دليل مدمج',text:'اختاري الحساب وفترة التقرير في دفتر الأستاذ. يظهر رصيد البداية ثم الحركات المرحلة وأثر كل حركة في الرصيد.',target:'ledger'};
+    if(!/قيد|ترحيل|مسود|يومي/.test(q))return {mode:'دليل مدمج (النموذج غير متاح)',text:'للإجابة المفتوحة عن هذا السؤال المحاسبي يلزم تشغيل نموذج بصيرة المحلي. لم يتم توليد إجابة تخمينية.'};
     return {mode:'دليل مدمج',text:`تضم المنشأة ${drafts} مسودة و${posted} قيدًا مرحّلًا. راجعي مسودات اليومية قبل إعداد ميزان المراجعة. أستطيع أيضًا إرشادك إلى كشف حساب أو متابعة الذمم أو مسار الامتثال.`,target:'journals'};
   }
   async trialBalance(req:Request,cid:string,asOf?:string) {
@@ -300,7 +301,7 @@ class JawaherService {
   }
   async board(req:Request,cid:string) {
     await this.allow(req,cid);
-    const items=await this.db.pool.query(`SELECT b.id,b.kind,b.body,b.closed,u.email
+    const items=await this.db.pool.query(`SELECT b.id,b.kind,b.body,b.closed,b.created_at,u.email
       FROM team_board b JOIN app_users u ON u.id=b.author_id
       WHERE b.company_id=$1 AND (b.kind='task' OR NOT b.closed) ORDER BY b.created_at DESC`,[cid]);
     const alerts=await this.db.pool.query(`SELECT count(*) FILTER(WHERE status='draft')::int AS review,
@@ -308,7 +309,8 @@ class JawaherService {
       count(*) FILTER(WHERE status='posted' AND posted_at >= now()-interval '7 days')::int AS recent
       FROM (SELECT j.status,j.posted_at,f.ends_on FROM journal_entries j JOIN fiscal_periods f
       ON f.id=j.period_id WHERE j.company_id=$1) p`,[cid]);
-    return {items:items.rows,alerts:alerts.rows[0]};
+    const members=await this.db.pool.query(`SELECT u.id,u.email,m.role FROM memberships m JOIN app_users u ON u.id=m.user_id WHERE m.company_id=$1 ORDER BY u.email`,[cid]);
+    return {items:items.rows,alerts:alerts.rows[0],members:members.rows};
   }
   async boardEntries(req:Request,cid:string,group:string) {
     await this.allow(req,cid);
@@ -321,6 +323,13 @@ class JawaherService {
   }
   async saveBoard(req:Request,cid:string,b:any) {
     const {user,role}=await this.allow(req,cid,true);
+    if(b?.action==='memberRole'){
+      if(role!=='owner') throw new ForbiddenException();
+      if(!isUuid(b.id)||!['accounts_manager','accountant','viewer'].includes(b.role)) throw new BadRequestException();
+      const result=await this.db.pool.query(`UPDATE memberships SET role=$3 WHERE company_id=$1 AND user_id=$2 AND role<>'owner' RETURNING user_id`,[cid,b.id,b.role]);
+      if(!result.rowCount) throw new NotFoundException();
+      return {ok:true};
+    }
     if(b?.action==='member'){
       if(role!=='owner') throw new ForbiddenException();
       if(typeof b.email!=='string'||!['accounts_manager','accountant','viewer'].includes(b.role)) throw new BadRequestException();

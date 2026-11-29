@@ -148,10 +148,15 @@ async function handler(
 
     outHeaders.set('cache-control', 'no-store');
 
-    for (const value of upstream.headers.getSetCookie()) {
+    for (const value of (typeof upstream.headers.getSetCookie === 'function' ? upstream.headers.getSetCookie() : (upstream.headers.get('set-cookie') ? [upstream.headers.get('set-cookie')!] : []))) {
       outHeaders.append('set-cookie', value);
     }
 
+    if(upstream.status>=500){
+      const reference=crypto.randomUUID();
+      console.error('Upstream failure',reference,upstream.status);
+      return NextResponse.json({message:`تعذّر إتمام العملية على الخادم. تحققي من اتصال قاعدة البيانات والترحيلات. رمز المتابعة: ${reference}`},{status:upstream.status});
+    }
     return new NextResponse(
       await upstream.arrayBuffer(),
       {
