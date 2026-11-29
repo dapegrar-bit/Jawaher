@@ -15,10 +15,10 @@ const reg=await call('POST','/auth/register',{email,password:'ExampleStrongPass9
 const c=`/companies/${reg.company.id}`;
 const customer=await call('POST',c+'/contacts',{name:'عميل التجربة',kind:'customer'},201);
 const supplier=await call('POST',c+'/contacts',{name:'مورد التجربة',kind:'supplier'},201);
-const item=await call('POST',c+'/catalog',{name:'استشارة تجريبية',kind:'service',price:'1000.00'},201);
+const item=await call('POST',c+'/catalog',{name:'استشارة',kind:'service',price:'1000.00'},201);
 assert.equal(item.price,'1000.00');
 const date=new Date().toISOString().slice(0,10);
-const sample={contactId:customer.id,issueDate:date,dueDate:date,idempotencyKey:randomUUID(),lines:[{description:'خدمة تجريبية',quantity:1,unitPrice:'1000.00',taxRate:15}]};
+const sample={contactId:customer.id,issueDate:date,dueDate:date,idempotencyKey:randomUUID(),lines:[{description:'خدمة',quantity:1,unitPrice:'1000.00',taxRate:15}]};
 const sale=await call('POST',c+'/documents/sale',sample,201);
 assert.equal(sale.status,'draft');assert.equal(sale.grand_total,'1150.00');
 await call('POST',c+'/documents/sale',sample,409);

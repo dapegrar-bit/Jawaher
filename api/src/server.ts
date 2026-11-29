@@ -8,7 +8,7 @@ import { parseHalalas, validateBalancedLines, InputJournalLine, calculateLine, p
 import {validateProfile, preflightDocument, assertSignedEnvelope, validateSubmissionKind, sandboxAvailable, callZatcaSimulation, envelopeFingerprint, ZATCA_SIM_BASE, ZATCA_ENDPOINTS} from './zatca/core';
 
 const scrypt = promisify(scryptCb);
-const USER_ROLES = ['owner','accountant','viewer'];
+const USER_ROLES = ['owner','accounts_manager','accountant','viewer'];
 const ACCOUNT_KINDS = ['asset','liability','equity','income','expense'];
 const UUID = /^[a-f\d]{8}-[a-f\d]{4}-[1-8][a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 function ensure(condition: unknown, message: string): asserts condition { if (!condition) throw new BadRequestException(message); }
@@ -96,7 +96,7 @@ class JawaherService {
     const user=await this.who(req);
     const q=await this.db.pool.query('SELECT role FROM memberships WHERE user_id=$1 AND company_id=$2',[user.id,companyId]);
     if (!q.rowCount) throw new ForbiddenException('لا توجد صلاحية لهذه المنشأة');
-    if (write && !['owner','accountant'].includes(q.rows[0].role)) throw new ForbiddenException('صلاحية القراءة فقط');
+    if (write && !['owner','accounts_manager','accountant'].includes(q.rows[0].role)) throw new ForbiddenException('صلاحية القراءة فقط');
     return {user,role:q.rows[0].role};
   }
   async register(body:any,res:Response) {
@@ -298,6 +298,50 @@ class JawaherService {
     return {asOf:through,rows,totals:{debit:(totalDebit/100n)+'.'+(totalDebit%100n).toString().padStart(2,'0'),
       credit:(totalCredit/100n)+'.'+(totalCredit%100n).toString().padStart(2,'0')}};
   }
+  async board(req:Request,cid:string) {
+    await this.allow(req,cid);
+    const items=await this.db.pool.query(`SELECT b.id,b.kind,b.body,b.closed,u.email
+      FROM team_board b JOIN app_users u ON u.id=b.author_id
+      WHERE b.company_id=$1 AND (b.kind='task' OR NOT b.closed) ORDER BY b.created_at DESC`,[cid]);
+    const alerts=await this.db.pool.query(`SELECT count(*) FILTER(WHERE status='draft')::int AS review,
+      count(*) FILTER(WHERE status='draft' AND p.ends_on < (now() AT TIME ZONE 'Asia/Riyadh')::date)::int AS late,
+      count(*) FILTER(WHERE status='posted' AND posted_at >= now()-interval '7 days')::int AS recent
+      FROM (SELECT j.status,j.posted_at,f.ends_on FROM journal_entries j JOIN fiscal_periods f
+      ON f.id=j.period_id WHERE j.company_id=$1) p`,[cid]);
+    return {items:items.rows,alerts:alerts.rows[0]};
+  }
+  async boardEntries(req:Request,cid:string,group:string) {
+    await this.allow(req,cid);
+    if(!['review','late','recent'].includes(group)) throw new BadRequestException();
+    return (await this.db.pool.query(`SELECT j.id,j.memo,j.entry_date::text AS date FROM journal_entries j
+      JOIN fiscal_periods f ON f.id=j.period_id AND f.company_id=j.company_id
+      WHERE j.company_id=$1 AND (($2='recent' AND j.status='posted' AND j.posted_at>=now()-interval '7 days')
+      OR (j.status='draft' AND ($2='review' OR ($2='late' AND f.ends_on<(now() AT TIME ZONE 'Asia/Riyadh')::date))))
+      ORDER BY COALESCE(j.posted_at,j.created_at) DESC LIMIT 30`,[cid,group])).rows;
+  }
+  async saveBoard(req:Request,cid:string,b:any) {
+    const {user,role}=await this.allow(req,cid,true);
+    if(b?.action==='member'){
+      if(role!=='owner') throw new ForbiddenException();
+      if(typeof b.email!=='string'||!['accounts_manager','accountant','viewer'].includes(b.role)) throw new BadRequestException();
+      const result=await this.db.pool.query(`INSERT INTO memberships(company_id,user_id,role)
+        SELECT $1,id,$3 FROM app_users WHERE lower(email)=lower($2)
+        ON CONFLICT DO NOTHING RETURNING user_id`,[cid,b.email.trim(),b.role]);
+      if(!result.rowCount) throw new BadRequestException('تحققي من تسجيل البريد في المنصة ومن عدم إضافته مسبقًا.');
+      return {ok:true};
+    }
+    if(b?.action==='close'){
+      if(typeof b.closed!=='boolean'||!isUuid(b.id)) throw new BadRequestException();
+      const result=await this.db.pool.query(`UPDATE team_board SET closed=$3 WHERE company_id=$1 AND id=$2
+        AND (kind='task' OR $4='owner') RETURNING id`,[cid,b.id,b.closed,role]);
+      if(!result.rowCount) throw new NotFoundException();
+    } else {
+      if(!['task','news','maintenance','update'].includes(b?.kind)||typeof b.body!=='string'||!b.body.trim()||b.body.trim().length>600) throw new BadRequestException();
+      if(b.kind!=='task' && role!=='owner') throw new ForbiddenException();
+      await this.db.pool.query('INSERT INTO team_board(company_id,author_id,kind,body) VALUES($1,$2,$3,$4)',[cid,user.id,b.kind,b.body.trim()]);
+    }
+    return {ok:true};
+  }
   async dashboard(req:Request,cid:string) {
     await this.allow(req,cid);
     const q=await this.db.pool.query(`SELECT
@@ -340,6 +384,9 @@ class JawaherController {
   @Post('auth/logout') logout(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.app.logout(req,res);}
   @Get('auth/me') me(@Req() req:Request){return this.app.who(req);}
   @Get('companies') companies(@Req() req:Request){return this.app.companies(req);}
+  @Get('companies/:cid/board') board(@Req() req:Request,@Param('cid') c:string){return this.app.board(req,c);}
+  @Get('companies/:cid/board/entries') boardEntries(@Req() req:Request,@Param('cid') c:string,@Query('group') group:string){return this.app.boardEntries(req,c,group);}
+  @Post('companies/:cid/board') saveBoard(@Req() req:Request,@Param('cid') c:string,@Body() b:any){return this.app.saveBoard(req,c,b);}
   @Get('companies/:cid/dashboard') dashboard(@Req() req:Request,@Param('cid') c:string){return this.app.dashboard(req,c);}
   @Get('companies/:cid/accounts') accounts(@Req() req:Request,@Param('cid') c:string){return this.app.accounts(req,c);}
   @Post('companies/:cid/accounts') createAccount(@Req() req:Request,@Param('cid') c:string,@Body() body:any){return this.app.createAccount(req,c,body);}
@@ -645,7 +692,7 @@ class ZatcaPreparationService {
   constructor(private readonly db:DataSource, private readonly core:JawaherService) {}
   private async owner(req:Request,cid:string) {
     const access=await this.core.allow(req,cid,true);
-    if(access.role!=='owner') throw new ForbiddenException('تهيئة هوية زاتكا والإرسال التجريبي متاحان لمالك المنشأة فقط');
+    if(access.role!=='owner') throw new ForbiddenException('يتطلب هذا الإجراء صلاحية المالك');
     return access;
   }
   private profileRecord(row:any) {
@@ -754,7 +801,7 @@ class ZatcaPreparationService {
   }
   async simulate(req:Request,cid:string,docId:string,kind:string,b:any){
     const {user}=await this.owner(req,cid);
-    if(!sandboxAvailable(cid)) throw new ForbiddenException('المحاكاة مغلقة. فعليها بمفاتيح ZATCA التجريبية لهذه المنشأة فقط.');
+    if(!sandboxAvailable(cid)) throw new ForbiddenException('المحاكاة مغلقة.');
     const ctx=await this.context(cid,docId);
     ensure(ctx.invoiceCategory==='standard'||ctx.invoiceCategory==='simplified','يجب تحديد نوع الفاتورة');
     ensure(ctx.documentStatus!=='draft','لا يمكن إرسال مسودة داخلية');
@@ -767,7 +814,7 @@ class ZatcaPreparationService {
     // No outbound operation to production is implemented. Explicit simulation only.
     let result;
     try{result=await callZatcaSimulation(cid,kind as 'clearance'|'reporting'|'complianceInvoices',envelope);}
-    catch { throw new BadRequestException('تعذر الاتصال ببيئة المحاكاة؛ راجعي اتصال الشبكة والبيانات التجريبية دون تكرار الإرسال عشوائيًا'); }
+    catch { throw new BadRequestException('تعذر الاتصال ببيئة المحاكاة.'); }
     const response=result.body as any;
     const declared=String(response?.clearanceStatus||response?.reportingStatus||'').toLowerCase();
     const outcome=result.httpStatus>=400?'rejected':declared.includes('warn')?'warning':

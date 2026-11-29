@@ -79,14 +79,14 @@ export default function ZatcaWorkspace({companyId,isOwner,canWrite}:{companyId:s
       <select aria-label="نوع الفاتورة" disabled={!canWrite||busy} value={d.invoice_category||''} onChange={e=>category(d.id,e.target.value)}>
        <option value="" disabled>اختاري</option><option value="standard">قياسية</option><option value="simplified">مبسطة</option>
       </select></td><td><button className="secondary" disabled={busy} onClick={()=>preflight(d.id)}>فحص المبدئي</button></td></tr>)}
-    </tbody></table>{documents.length===0&&<p className="jawaher-empty">لا توجد فواتير مبيعات بعد؛ أنشئي فاتورة تجريبية من تبويب المبيعات.</p>}</div>
+    </tbody></table>{documents.length===0&&<p className="jawaher-empty"></p>}</div>
     {issues&&<div className="zatca-issues"><b>نتائج فحص المستند {selectedDoc.slice(0,8)}:</b>
      <ul>{issues.map((x,i)=><li key={i}>{x}</li>)}</ul><small>هذه ملاحظات محلية ولا تغني عن فحص ZATCA SDK أو المتطلبات الرسمية.</small></div>}
    </section>
    <section className="panel zatca-section">
     <div className="panel-heading"><div><h3>3. مراحل الربط التقني</h3><p>خطوات لابد من إكمالها قبل تشغيل الإنتاج</p></div></div>
     <div className="zatca-checklist">{(status?.outstanding||[]).map((i,n)=><div key={i}><span>{n+1}</span><p>{i}</p><b>غير مكتمل</b></div>)}</div>
-    <p className="compliance-note">مسارات المحاكاة مبرمجة في الخادم ومقفلة افتراضيًا؛ يتطلب استخدامها CSID وSecret تجريبيين وملف XML موقعًا مسبقًا. لا يوجد زر يرسل مستندات تلقائيًا.</p>
+    <p className="compliance-note"></p>
    </section>
    <section className="panel zatca-section">
     <div className="panel-heading"><div><h3>4. سجل طلبات المحاكاة</h3><p>يعرض بيانات الحالة فقط، دون كشف الشهادات أو المستندات الضريبية</p></div></div>

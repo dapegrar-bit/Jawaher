@@ -18,13 +18,13 @@ const permissions = [
 
 async function main() {
   const org = await prisma.organization.upsert({
-    where: { slug: 'waem-demo' }, update: {}, create: { name: 'وائم - بيئة تجريبية', slug: 'waem-demo' },
+    where: { slug: 'waem-demo' }, update: {}, create: { name: 'وائم', slug: 'waem-demo' },
   });
   for (const [key, nameAr] of roles) await prisma.role.upsert({ where: { key }, update: { nameAr }, create: { key, nameAr } });
   for (const [key, module, description] of permissions) await prisma.permission.upsert({ where: { key }, update: { module, description }, create: { key, module, description } });
   await prisma.project.upsert({
     where: { organizationId_code: { organizationId: org.id, code: 'WAEM-360' } },
-    update: {}, create: { organizationId: org.id, code: 'WAEM-360', name: 'تأسيس منصة وائم 360°', description: 'مشروع تجريبي أولي؛ التواريخ والبيانات التشغيلية تحتاج اعتمادًا.' },
+    update: {}, create: { organizationId: org.id, code: 'WAEM-360', name: 'تأسيس منصة وائم 360°', description: '' },
   });
   console.log('Seed completed for WAEM demo organization, roles, permissions and project.');
 }

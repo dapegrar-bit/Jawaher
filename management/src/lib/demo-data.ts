@@ -6,9 +6,9 @@ export const demoMetrics = [
 ];
 
 export const initialUsers = [
-  { id: 'USR-001', name: 'مدير المنصة التجريبي', email: 'admin@example.test', role: 'مدير المنصة', status: 'نشط' },
-  { id: 'USR-002', name: 'مدير المشروع التجريبي', email: 'pm@example.test', role: 'مدير المشروع', status: 'نشط' },
-  { id: 'USR-003', name: 'محاسب تجريبي', email: 'accountant@example.test', role: 'محاسب', status: 'معلق' },
+  { id: 'USR-001', name: 'إدارة المنصة', email: 'admin@example.test', role: 'مدير المنصة', status: 'نشط' },
+  { id: 'USR-002', name: 'إدارة المشروع', email: 'pm@example.test', role: 'مدير المشروع', status: 'نشط' },
+  { id: 'USR-003', name: 'المحاسب', email: 'accountant@example.test', role: 'محاسب', status: 'معلق' },
 ];
 
 export const roles = [

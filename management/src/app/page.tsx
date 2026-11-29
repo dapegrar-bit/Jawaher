@@ -23,7 +23,7 @@ export default function Dashboard() {
         <a href="#audit"><ShieldCheck size={17}/><span>سجل التدقيق</span></a>
         <a href="#settings"><Settings size={17}/><span>الإعدادات</span></a>
       </nav></div>
-      <div className="sidebar-foot">نسخة تأسيسية · MVP 0.1.0<br/>بيئة تجريبية وليست إنتاجية</div>
+      <div className="sidebar-foot">نسخة تأسيسية · MVP 0.1.0<br/></div>
     </aside>
     <main className="main">
       <header className="topbar"><div className="crumb">ميزان جواهر / لوحة القيادة</div><div className="top-actions"><Bell size={18} color="#718096"/><div className="avatar">م</div><span style={{fontSize:12}}>مدير المنصة</span></div></header>
@@ -32,13 +32,13 @@ export default function Dashboard() {
         <div className="grid metrics">{demoMetrics.map((m,i)=>{const Icon=icons[i];return <section className="panel metric" key={m.label}><div className="metric-top"><span>{m.label}</span><span className="metric-icon"><Icon size={17}/></span></div><div className="metric-value">{m.value}</div><div className="metric-detail">{m.detail}</div></section>})}</div>
         <div className="grid section-grid">
           <section className="panel" id="tasks"><div className="panel-title"><h3>المهام الأساسية المعتمدة</h3><span>8 مهام · حسب وثيقة المتطلبات</span></div>{coreTasks.slice(0,5).map(t=><div className="task-row" key={t.id}><div><div className="task-name">{t.title}</div><div className="task-meta">{t.id} · موعد التسليم: {new Date(t.due+'T12:00:00').toLocaleDateString('ar-SA')}</div></div><span className="pill">{t.priority}</span></div>)}<div style={{marginTop:12,fontSize:11}}><a href="#tasks" style={{color:'#1d3857',textDecoration:'none'}}>عرض جميع المهام <ArrowUpLeft size={12} style={{verticalAlign:'middle'}}/></a></div></section>
-          <section className="panel"><div className="panel-title"><h3>ملخص الجاهزية</h3><span>المرحلة الأولى</span></div><div className="empty"><ShieldCheck size={28} style={{margin:'0 auto 8px',display:'block',color:'#9aabbb'}}/>لم تُسجل بعد نتائج تنفيذ أو اعتماد.<br/>ستظهر المؤشرات بعد إدخال البيانات الفعلية.</div><div className="notice"><AlertTriangle size={18} style={{flexShrink:0,marginTop:2}}/><div><b>تنبيه بشأن البيانات</b><br/>الأرقام والمهام المعروضة هنا بيانات تأسيسية/تجريبية. لا توجد تكاليف أو إيرادات أو نسب إنجاز فعلية معتمدة حتى الآن.</div></div></section>
+          <section className="panel"><div className="panel-title"><h3>ملخص الجاهزية</h3><span>المرحلة الأولى</span></div><div className="empty"><ShieldCheck size={28} style={{margin:'0 auto 8px',display:'block',color:'#9aabbb'}}/>لم تُسجل بعد نتائج تنفيذ أو اعتماد.<br/>ستظهر المؤشرات بعد إدخال البيانات الفعلية.</div><div className="notice"><AlertTriangle size={18} style={{flexShrink:0,marginTop:2}}/><div><b>تنبيه بشأن البيانات</b><br/></div></div></section>
         </div>
         <div className="grid section-grid">
           <section className="panel" id="schedule"><div className="panel-title"><h3>المواعيد القادمة</h3><span>وفق المواعيد المحددة</span></div>{coreTasks.filter(t=>['W-002','W-003','W-004'].includes(t.id)).map(t=><div className="task-row" key={t.id}><div className="task-name">{t.title}</div><span className="pill gray">{new Date(t.due+'T12:00:00').toLocaleDateString('ar-SA')}</span></div>)}</section>
           <section className="panel" id="finance"><div className="panel-title"><h3>المؤشرات المالية</h3><span>بانتظار البيانات</span></div><div className="empty"><CircleDollarSign size={28} style={{margin:'0 auto 8px',display:'block',color:'#9aabbb'}}/>لم يتم إدخال افتراضات مالية بعد.<br/>لن يتم احتساب أرباح أو تدفقات نقدية دون مدخلات موثقة.</div></section>
         </div>
-        <p className="footer-note">MIZAN JAWAHER · إصدار تأسيسي تجريبي · لا يمثل هذا الإصدار نظامًا محاسبيًا أو بيئة إنتاجية.</p>
+        <p className="footer-note"></p>
       </div>
     </main>
   </div>;
