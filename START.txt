@@ -21,3 +21,5 @@ docker compose up -d api web
 تحديث: زر طباعة / PDF يفتح نافذة طباعة النظام لاختيار الطابعة المثبتة أو الحفظ PDF. لا يدعم الطباعة الصامتة.
 بصيرة: شغّلي النموذج المحلي وفق التعليمات أعلاه للحصول على إجابات محاسبية عامة. الدليل المدمج ليس نموذجًا توليديًا.
 للترقية مع الحفاظ على البيانات: احتفظي بملف .env ثم docker compose build api web ثم docker compose --profile tools run --rm migrate ثم docker compose up -d api web. عند استمرار الخطأ: docker compose logs --tail=100 api web db redis. لا تحذفي volumes.
+
+تحديث الذكاء المالي: بعد الدخول اختاري «مركز الذكاء المالي». راجعي docs/INTELLIGENCE.md لمعرفة حدود النسخة.
