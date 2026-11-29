@@ -120,17 +120,17 @@ export default function Home(){
   const canWrite=company?.role!=='viewer';
   const currentTitle=NAV.find(x=>x.key===tab)?.label;
   const activeAccounts=useMemo(()=>accounts.filter(a=>a.active&&a.postable),[accounts]);
-  if(loading)return <div className="loading-screen">جارٍ تهيئة جواهر ميزان...</div>;
+  if(loading)return <div className="loading-screen">جارٍ تهيئة ميزان جواهر...</div>;
   if(!user)return <div className="auth-page">
     <div className="auth-side">
-      <div className="brand mark"><span className="brand-symbol">ج</span><span><b>جواهر ميزان</b><small>JAWAHER MIZAN</small></span></div>
+      <div className="brand mark"><span className="brand-symbol">ج</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="auth-message"><span className="tag">نسخة موسعة تجريبية · 1.0</span><h1>حسابات أكثر وضوحًا.<br/><em>قرارات أكثر ثقة.</em></h1>
       <p>ابدئي بإدارة منشأتك، ودليل حساباتك، والقيود اليومية، وميزان المراجعة من مساحة عمل عربية متكاملة.</p>
       <div className="auth-features"><span>◈ قيود مزدوجة دقيقة</span><span>◈ إدارة مستخدمين وصلاحيات</span><span>◈ تقارير مالية مباشرة</span></div></div>
       <div className="brand-bottom">منتج تجريبي للتطوير والاختبار، غير مخصص للاستخدام الضريبي أو المالي الفعلي.</div>
     </div>
     <div className="auth-panel"><form className="auth-form" onSubmit={authenticate}>
-      <div className="mobile-brand"><b>جواهر ميزان</b></div>
+      <div className="mobile-brand"><b>ميزان جواهر</b></div>
       <div className="eyebrow">ابدئي مع جواهر</div><h2>{authMode==='register'?'أنشئي مساحة عملك':'مرحبًا بعودتك'}</h2>
       <p>لوحة محاسبية عربية، مصممة للبساطة والدقة.</p>
       {authMode==='register'&&<Field label="اسم المنشأة"><input required placeholder="مثال: شركة جواهر للخدمات" value={companyName} maxLength={180} onChange={e=>setCompanyName(e.target.value)}/></Field>}
@@ -143,14 +143,14 @@ export default function Home(){
     </form></div>
   </div>;
   return <div className="app-shell">
-    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">ج</span><span><b>جواهر ميزان</b><small>JAWAHER MIZAN</small></span></div>
+    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">ج</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
       <div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <div className="sidebar-label">الإدارة المالية</div>
       <nav aria-label="القائمة الرئيسية">{NAV.map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="sidebar-support"><span>✦</span><b>جواهر بصيرة</b><small>مساعد الذكاء الاصطناعي · قريبًا</small></div><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
-    <div className="content"><header className="topbar"><div className="breadcrumb"><span>جواهر ميزان</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><span className="env-label">بيئة تطوير</span><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
+    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><span className="env-label">بيئة تطوير</span><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       <div className="development-banner"><span className="warn-icon">!</span><span><b>نسخة أولية للتطوير والاختبار</b> — تعمل كوحدات محاسبة تجريبية، لكنها ليست معتمدة للعمليات المالية الفعلية أو التكامل الضريبي ZATCA.</span></div>
@@ -185,7 +185,7 @@ export default function Home(){
       {tab==='audit'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>سجل التدقيق</h3><p>تاريخ إنشاء الحسابات والقيود والترحيل</p></div><span className="env-label">آخر 50 حدثًا</span></div>
       {audit.length?<div className="audit-list">{audit.map((a,i)=><div key={i} className="audit-row"><span className="audit-bullet">●</span><div><b>{a.event==='journal.posted'?'ترحيل قيد يومية':a.event==='journal.drafted'?'إنشاء مسودة قيد':a.event==='account.created'?'إضافة حساب':a.event==='company.created'?'إنشاء منشأة':a.event}</b><small>{a.email}</small></div><time>{new Date(a.created_at).toLocaleString('ar-SA')}</time></div>)}</div>:<Empty title="لا توجد أحداث" description="ستظهر العمليات المالية المسجلة هنا."/>}</section>}
       {company&&(['contacts','catalog','sales','purchases','financial','aging','bridge','insights','compliance','settings'] as Tab[]).includes(tab)&&<CommerceWorkspace key={company.id+':'+tab} companyId={company.id} canWrite={canWrite} tab={tab as any} isOwner={company?.role==='owner'} notify={setNotice}/>}
-      <footer className="app-footer">© جواهر ميزان · إصدار Starter 1.0 · بنية تجريبية غير مخصصة للعمليات المالية الحقيقية</footer>
+      <footer className="app-footer">© ميزان جواهر · إصدار Starter 1.0 · بنية تجريبية غير مخصصة للعمليات المالية الحقيقية</footer>
       </main></div>
   </div>;
 }

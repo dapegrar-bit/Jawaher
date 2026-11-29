@@ -49,7 +49,7 @@ export default function ZatcaWorkspace({companyId,isOwner,canWrite}:{companyId:s
  }catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}
  return <div className="zatca-space">
    <section className="panel info-panel">
-    <div className="eyebrow">جواهر ميزان · بوابة الامتثال السعودية</div>
+    <div className="eyebrow">ميزان جواهر · بوابة الامتثال السعودية</div>
     <h3>تجهيز الربط مع هيئة الزكاة والضريبة والجمارك</h3>
     <div className="risk-banner">بيئة إعداد واختبار فقط — لا يوجد ربط إنتاجي أو صلاحية لإصدار فواتير ZATCA من هذه النسخة.</div>
     <div className="zatca-tiles">
