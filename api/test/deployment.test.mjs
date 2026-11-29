@@ -16,7 +16,7 @@ test('client only uses same-origin BFF path',()=> {
 test('BFF forwards cookies and has safe-origin defense',()=> {
  const s=read('../../web/app/backend/[...path]/route.ts');
  assert.match(s,/set-cookie/);
- assert.match(s,/origin !== req.nextUrl.origin/);
+ assert.match(s,/origin !== allowedOrigin/);
 });
 test('Supabase migrator and Render config included',()=>{
  assert.ok(existsSync(new URL('../scripts/migrate.mjs',import.meta.url)));

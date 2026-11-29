@@ -7,7 +7,7 @@ const client=new Client({connectionString:process.env.DATABASE_URL,connectionTim
 try {
  await client.connect();
  await client.query(`CREATE TABLE IF NOT EXISTS jawaher_schema_migrations (name text PRIMARY KEY, executed_at timestamptz NOT NULL DEFAULT now())`);
- for (const file of ['001_init.sql','002_commerce.sql','003_zatca_preparation.sql','004_supabase_hardening.sql']) {
+ for (const file of ['001_init.sql','002_commerce.sql','003_zatca_preparation.sql','004_supabase_hardening.sql','005_private_workspaces.sql']) {
    await client.query('BEGIN');
    try {
      const existing=await client.query('SELECT 1 FROM jawaher_schema_migrations WHERE name=$1',[file]);

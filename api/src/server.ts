@@ -126,7 +126,7 @@ class JawaherService {
   }
   async login(body:any,res:Response) {
     const email=nonempty(body?.email,'البريد',250).toLowerCase();
-    ensure(typeof body?.password==='string','كلمة المرور مطلوبة');
+    ensure(typeof body?.password==='string' && body.password.length<=128,'كلمة المرور مطلوبة');
     const found=await this.db.pool.query('SELECT id,email,password_hash FROM app_users WHERE email=$1',[email]);
     if (!found.rowCount || !(await this.verifyPassword(body.password,found.rows[0].password_hash)))
       throw new UnauthorizedException('البريد أو كلمة المرور غير صحيحة');
@@ -274,11 +274,28 @@ class JawaherService {
       FROM audit_events a JOIN app_users u ON u.id=a.actor_id
       WHERE a.company_id=$1 ORDER BY a.created_at DESC LIMIT 50`,[cid])).rows;
   }
+  async workspace(req:Request, area:string, body?:any) {
+    const user=await this.who(req);
+    ensure(['practice','management'].includes(area),'مساحة غير صالحة');
+    if (body===undefined) {
+      const result=await this.db.pool.query('SELECT version,payload FROM private_workspaces WHERE user_id=$1 AND area=$2',[user.id,area]);
+      return {owner:user.id,...(result.rows[0] || {version:0,payload:null})};
+    }
+    ensure(body && body.owner===user.id && Number.isSafeInteger(body.version) && body.version>=0 && body.payload && typeof body.payload==='object' && !Array.isArray(body.payload),'طلب حفظ غير صالح');
+    const args=[user.id,area,JSON.stringify(body.payload)];
+    const result=body.version===0
+      ? await this.db.pool.query('INSERT INTO private_workspaces(user_id,area,payload) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING version',args)
+      : await this.db.pool.query('UPDATE private_workspaces SET payload=$3,version=version+1 WHERE user_id=$1 AND area=$2 AND version=$4 RETURNING version',[...args,body.version]);
+    if (!result.rowCount) throw new ConflictException('توجد نسخة أحدث');
+    return result.rows[0];
+  }
   async checkHealth(){await this.db.pool.query('SELECT 1');return {status:'ok',database:'connected',version:'2.0.0'};}
 }
 @Controller()
 class JawaherController {
   constructor(private readonly app:JawaherService, private readonly limiter:AuthRateLimiter) {}
+  @Get('workspaces/:area') workspace(@Req() req:Request,@Param('area') area:string){return this.app.workspace(req,area);}
+  @Post('workspaces/:area') saveWorkspace(@Req() req:Request,@Param('area') area:string,@Body() body:any){return this.app.workspace(req,area,body);}
   @Get('health') health(){return this.app.checkHealth();}
   @Post('auth/register') async register(@Req() req:Request,@Body() body:any,@Res({passthrough:true}) res:Response){await this.limiter.check(req,'register',String(body?.email||''));return this.app.register(body,res);}
   @Post('auth/login') async login(@Req() req:Request,@Body() body:any,@Res({passthrough:true}) res:Response){await this.limiter.check(req,'login',String(body?.email||''));return this.app.login(body,res);}

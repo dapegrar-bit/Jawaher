@@ -6,30 +6,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
+import { backend } from '../../../lib/upstream';
 const MAX_BODY = 1024 * 1024;
-
-function backend(): string {
-  const raw =
-    process.env.API_INTERNAL_URL ||
-    (process.env.API_INTERNAL_HOST
-      ? `http://${process.env.API_INTERNAL_HOST}:${process.env.API_INTERNAL_PORT || '4000'}`
-      : 'http://localhost:4000');
-
-  const url = new URL(raw);
-
-  if (
-    !['http:', 'https:'].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    url.pathname !== '/' ||
-    url.search ||
-    url.hash
-  ) {
-    throw new Error('Invalid API_INTERNAL_URL configuration');
-  }
-
-  return url.origin;
-}
 
 function publicOrigin(): string {
   const raw = process.env.WEB_ORIGIN;
@@ -98,7 +76,7 @@ async function handler(
     !Array.isArray(path) ||
     !path.length ||
     path.some(
-      segment => !/^[a-zA-Z0-9._-]{1,120}$/.test(segment)
+      segment => segment === "." || segment === ".." || !/^[a-zA-Z0-9._-]{1,120}$/.test(segment)
     )
   ) {
     return NextResponse.json(

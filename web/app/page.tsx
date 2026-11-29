@@ -38,6 +38,7 @@ async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
     headers:{'Content-Type':'application/json','X-Jawaher-Client':'web',...(init.headers||{})}
   });
   const json=await response.json().catch(()=>({message:'تعذر قراءة استجابة الخادم'}));
+  if(response.status===401 && !path.startsWith('/auth/')) window.location.replace('/');
   if(!response.ok) throw new Error(Array.isArray(json.message)?json.message.join(' - '):json.message||`HTTP ${response.status}`);
   return json;
 }
@@ -47,7 +48,7 @@ function Empty({title,description}:{title:string;description:string}){return <di
 
 export default function Home(){
   const [loading,setLoading]=useState(true),[user,setUser]=useState<{id:string;email:string}|null>(null);
-  const [authMode,setAuthMode]=useState<'register'|'login'>('register');
+  const [authMode,setAuthMode]=useState<'register'|'login'>('login');
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState('');
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [companies,setCompanies]=useState<Company[]>([]),[company,setCompany]=useState<Company|null>(null),[tab,setTab]=useState<Tab>('dashboard');
@@ -88,7 +89,8 @@ export default function Home(){
     }catch(e){setNotice((e as Error).message)}finally{setBusy(false)}
   }
   async function signOut(){
-    try{await request('/auth/logout',{method:'POST',body:'{}'})}catch{};
+    try{await request('/auth/logout',{method:'POST',body:'{}'})}catch{setNotice('تعذّر إنهاء الجلسة. تحققي من الاتصال وأعيدي المحاولة.');return;}
+    window.location.replace('/');
     setUser(null);setCompany(null);setCompanies([]);setNotice('');setAuthMode('login');
   }
   async function createAccount(e:FormEvent){
@@ -117,6 +119,7 @@ export default function Home(){
       await refresh(company.id);setNotice('تم ترحيل القيد بنجاح.');
     }catch(e){setNotice((e as Error).message)}finally{setBusy(false)}
   }
+  useEffect(()=>{if(!user)return;const check=async()=>{try{const active=await request("/auth/me");if(active.id!==user.id)window.location.replace("/");}catch{window.location.replace("/");}};const focus=()=>{if(!document.hidden)void check();};const timer=setInterval(check,60000);document.addEventListener("visibilitychange",focus);return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",focus);};},[user]);
   const canWrite=company?.role!=='viewer';
   const currentTitle=NAV.find(x=>x.key===tab)?.label;
   const activeAccounts=useMemo(()=>accounts.filter(a=>a.active&&a.postable),[accounts]);
@@ -124,15 +127,15 @@ export default function Home(){
   if(!user)return <div className="auth-page">
     <div className="auth-side">
       <div className="brand mark"><span className="brand-symbol">ج</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
-      <div className="auth-message"><span className="tag">نسخة موسعة تجريبية · 1.0</span><h1>حسابات أكثر وضوحًا.<br/><em>قرارات أكثر ثقة.</em></h1>
+      <div className="auth-message"><div className="art-orbit"><img src="/ledger.png" alt="مجسم لدفتر الحسابات والأعمدة المالية"/></div><h1>ميزان <em>جواهر</em></h1>
       <p>ابدئي بإدارة منشأتك، ودليل حساباتك، والقيود اليومية، وميزان المراجعة من مساحة عمل عربية متكاملة.</p>
       <div className="auth-features"><span>◈ قيود مزدوجة دقيقة</span><span>◈ إدارة مستخدمين وصلاحيات</span><span>◈ تقارير مالية مباشرة</span></div></div>
       <div className="brand-bottom">منتج تجريبي للتطوير والاختبار، غير مخصص للاستخدام الضريبي أو المالي الفعلي.</div>
     </div>
     <div className="auth-panel"><form className="auth-form" onSubmit={authenticate}>
       <div className="mobile-brand"><b>ميزان جواهر</b></div>
-      <div className="eyebrow">ابدئي مع جواهر</div><h2>{authMode==='register'?'أنشئي مساحة عملك':'مرحبًا بعودتك'}</h2>
-      <p>لوحة محاسبية عربية، مصممة للبساطة والدقة.</p>
+      <div className="eyebrow">بوابة المنشأة</div><h2>{authMode==='register'?'أنشئي مساحة عملك':'مرحبًا بعودتك'}</h2>
+      <p>سجّلي الدخول للوصول إلى حسابات منشأتك ومساحات العمل.</p>
       {authMode==='register'&&<Field label="اسم المنشأة"><input required placeholder="مثال: شركة جواهر للخدمات" value={companyName} maxLength={180} onChange={e=>setCompanyName(e.target.value)}/></Field>}
       <Field label="البريد الإلكتروني"><input dir="ltr" type="email" required placeholder="name@company.com" value={email} onChange={e=>setEmail(e.target.value)}/></Field>
       <Field label="كلمة المرور"><input dir="ltr" type="password" required minLength={authMode==='register'?12:1} placeholder={authMode==='register'?'12 حرفًا على الأقل':'كلمة المرور'} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
@@ -146,11 +149,11 @@ export default function Home(){
     <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">ج</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
       <div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
-      <div className="sidebar-label">الإدارة المالية</div>
+      <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a><div className="sidebar-label">الإدارة المالية</div>
       <nav aria-label="القائمة الرئيسية">{NAV.map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="sidebar-support"><span>✦</span><b>جواهر بصيرة</b><small>مساعد الذكاء الاصطناعي · قريبًا</small></div><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
-    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><span className="env-label">بيئة تطوير</span><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
+    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><span className="env-label">بيئة تطوير</span><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       <div className="development-banner"><span className="warn-icon">!</span><span><b>نسخة أولية للتطوير والاختبار</b> — تعمل كوحدات محاسبة تجريبية، لكنها ليست معتمدة للعمليات المالية الفعلية أو التكامل الضريبي ZATCA.</span></div>

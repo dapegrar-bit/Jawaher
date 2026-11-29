@@ -1,0 +1,1 @@
+document.querySelector('input').oninput=e=>{let count=0;document.querySelectorAll('.links a').forEach(a=>{a.hidden=!a.textContent.includes(e.target.value.trim());if(!a.hidden)count++});document.querySelectorAll('.panel').forEach(p=>p.hidden=!p.querySelector('a:not([hidden])'));document.querySelector('#empty').hidden=!!count}
