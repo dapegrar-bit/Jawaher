@@ -5,6 +5,7 @@ import Academy from './Academy';
 import {Ledger,ServiceTracks,Assistant} from './FinanceDesk';
 import Intelligence from './Intelligence';
 import Devices from './Devices';
+import Universe from './Universe';
 import CommerceWorkspace from './commerce';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -15,13 +16,14 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
+  {key:'universe',icon:'✦',label:'منظومة ميزان',detail:'مركز الابتكار وخريطة التطوير'},
   {key:'devices',icon:'⌘',label:'ربط الأجهزة',detail:'الطابعات والميزان الإلكتروني'},
   {key:'intelligence',icon:'◈',label:'مركز الذكاء المالي',detail:'37 أداة ومقترحًا للقرار والنمو'},
   {key:'dashboard',icon:'◫',label:'الرئيسية',detail:'ملخص المنشأة'},
@@ -45,6 +47,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','universe','intelligence','assistant']},{title:'المبيعات والتشغيل',keys:['sales','purchases','contacts','catalog']},{title:'المحاسبة',keys:['accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['devices','bridge','settings','services','academy']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -167,8 +170,8 @@ export default function Home(){
     <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">◈</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
       {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
-      <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a><div className="sidebar-label">الإدارة المالية</div>
-      <nav aria-label="القائمة الرئيسية">{NAV.map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</nav>
+      <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
+      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
     <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
@@ -176,7 +179,8 @@ export default function Home(){
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       
       {company&&<TeamBoard key={company.id} cid={company.id} role={company.role} dashboard={tab==='dashboard'} request={request} go={go}/>}
-      {company&&tab==='devices'&&<Devices key={company.id}/>}
+      {company&&tab==='universe'&&<Universe go={go} cid={company.id}/>}
+      {company&&tab==='devices'&&<Devices key={company.id} cid={company.id}/>}
       {company&&tab==='intelligence'&&<Intelligence key={company.id} journals={journals} trial={trial} go={go}/>}
       {tab==='reports'&&<ReportsHub go={go}/>}
       {tab==='academy'&&<Academy go={go}/>}
@@ -184,7 +188,7 @@ export default function Home(){
       {company&&tab==='services'&&<ServiceTracks owner={company.role==='owner'} go={go}/>}
       {company&&tab==='assistant'&&<Assistant key={company.id} cid={company.id} go={go}/>}
       {company&&tab==='ledger'&&<Ledger key={company.id} cid={company.id} initial={ledgerAccount} accounts={accounts}/>}
-      {tab==='dashboard'&&<><div className="shortcuts">{NAV.filter(n=>['intelligence','reports','ledger','academy'].includes(n.key)).map(n=><button key={n.key} onClick={()=>go(n.key)}><b>{n.icon}</b>{n.label} ←</button>)}</div>
+      {tab==='dashboard'&&<><div className="intel-hero"><small>MIZAN JAWAHER · BUSINESS OS</small><h2>منظومة واحدة. إمكانيات بلا حدود.</h2><p>المحاسبة والقرارات والاتصال بالأجهزة من مكان واحد.</p><button className="primary" onClick={()=>go('universe')}>استكشف منظومة ميزان</button></div><div className="shortcuts">{NAV.filter(n=>['intelligence','reports','ledger','academy'].includes(n.key)).map(n=><button key={n.key} onClick={()=>go(n.key)}><b>{n.icon}</b>{n.label} ←</button>)}</div>
         <div className="stat-grid">
           <div className="stat-card"><div className="stat-header"><span>الحسابات المسجلة</span><span className="stat-icon">▦</span></div><div className="stat-value">{dashboard.accounts}</div><small>حسابًا في دليل المنشأة</small></div>
           <div className="stat-card"><div className="stat-header"><span>القيود المرحلة</span><span className="stat-icon">✓</span></div><div className="stat-value">{dashboard.posted_journals}</div><small>عمليات معتمدة</small></div>
