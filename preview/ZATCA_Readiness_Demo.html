@@ -1,3 +1,131 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ميزان جواهر | تجهيز زاتكا</title><style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#183b43;background:#f3f7f6}*{box-sizing:border-box}body{margin:0}.top{padding:20px max(18px,calc((100vw - 1080px)/2));background:#123d45;color:white;display:flex;align-items:center;gap:16px}.mark{width:44px;height:44px;border-radius:12px;background:#20766c;display:grid;place-items:center;font-weight:900;font-size:24px}.top h2{margin:0;font-size:19px}.top small{color:#b0d0cd}.wrap{max-width:1080px;margin:32px auto;padding:0 18px}.eyebrow{font-size:12px;color:#248073;font-weight:800}.head{font-size:28px;margin:8px 0}.sub{color:#7c9295;line-height:1.9}.banner{background:#fff0dc;color:#895921;padding:15px;border-radius:12px;border:1px solid #f1d8a9;margin:20px 0}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.three>div{padding:22px;background:white;border-radius:14px;border:1px solid #dce7e4}.three small{display:block;color:#788e90;margin-bottom:12px}.three b{color:#14675c}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:18px}.card{background:white;border-radius:14px;border:1px solid #dce7e4;padding:24px}.card h3{margin-top:0;font-size:18px}form{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:grid;gap:8px;font-size:12px;color:#5b7075;font-weight:bold}input{font:inherit;padding:11px;border-radius:8px;border:1px solid #d4e3e0;width:100%;background:#fff}button{font:inherit;background:#176a5f;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer;margin-top:15px}.hint{font-size:12px;color:#7b8d92;line-height:2}.steps{padding:0 20px;line-height:2.4;font-size:13px}.steps li{padding-bottom:10px}.note{font-size:12px;background:#f3f8f7;padding:12px;border-radius:8px}.foot{margin:30px auto;padding:15px;color:#8ca0a2;text-align:center;font-size:11px}@media(max-width:720px){.grid,.three,form{grid-template-columns:1fr}.head{font-size:23px}.card{padding:18px}}
+
+/* MIZAN | Platforms Code visual adaptation (DGA foundations, V1.0).
+   Presentation only: existing markup, navigation, handlers and data remain intact. */
+@media screen {
+:root {
+  --pc-white:#FFFFFF; --pc-gray-25:#FCFCFD; --pc-gray-50:#F9FAFB;
+  --pc-gray-100:#F2F4F7; --pc-gray-200:#EAECF0; --pc-gray-300:#D0D5DD;
+  --pc-gray-400:#98A2B3; --pc-gray-500:#667085; --pc-gray-600:#475467;
+  --pc-gray-700:#344054; --pc-gray-800:#1F2937; --pc-gray-900:#101828;
+  --pc-sa-25:#F7FBF9; --pc-sa-50:#F3FCF9; --pc-sa-100:#DEF7E7;
+  --pc-sa-200:#BBE8D6; --pc-sa-600:#1B8F84; --pc-sa-700:#16644A;
+  --pc-sa-800:#14573A; --pc-sa-900:#104531; --pc-sa-950:#09241E;
+  --pc-gold-100:#FFF6D6; --pc-gold-300:#F9E49B; --pc-gold-800:#946C01;
+  --pc-error:#B42318; --pc-error-bg:#FEF3F2; --pc-warning:#854A0E;
+  --pc-warning-bg:#FFFAEB; --pc-info:#175CD3; --pc-info-bg:#EFF8FF;
+  --pc-font:'IBM Plex Sans Arabic','IBM Plex Sans',Tahoma,Arial,sans-serif;
+  --pc-radius:8px; --pc-control-radius:4px; --pc-space:16px;
+  --pc-accent:var(--pc-sa-700); --pc-accent-surface:var(--pc-sa-50);
+  --navy:var(--pc-sa-900); --navy2:var(--pc-sa-950); --teal:var(--pc-sa-700);
+  --teal-dark:var(--pc-sa-800); --teal-light:var(--pc-sa-50); --green:var(--pc-sa-700);
+  --gold:var(--pc-gold-800); --red:var(--pc-error); --orange:var(--pc-warning);
+  --mint:var(--pc-sa-100); --ink:var(--pc-gray-900); --dark:var(--pc-gray-900);
+  --muted:var(--pc-gray-600); --line:var(--pc-gray-200); --bg:var(--pc-gray-50);
+  --white:#fff; --surface:#fff; --shadow:none; --glass:#fff;
+  --glass-line:var(--pc-gray-300); --crystal-bg:var(--pc-gray-50);
+  --crystal-ink:var(--pc-gray-900); --crystal-spot:var(--pc-sa-100);
+  --hero1:var(--pc-sa-900); --hero2:var(--pc-sa-700); --accent:var(--pc-accent);
+}
+/* Retain all existing selectable themes, confining their accents to secondary surfaces. */
+:root[data-theme=royal] {--pc-accent:var(--pc-gold-800);--pc-accent-surface:#FFFDF2;--accent:var(--pc-accent);--crystal-bg:var(--pc-gray-50);--crystal-spot:var(--pc-gold-100);--hero1:var(--pc-sa-900);--hero2:var(--pc-sa-700);--glass:#fff;--glass-line:var(--pc-gray-300)}
+:root[data-theme=emerald] {--pc-accent:var(--pc-sa-700);--pc-accent-surface:var(--pc-sa-50);--accent:var(--pc-accent);--crystal-bg:var(--pc-gray-50);--crystal-spot:var(--pc-sa-100);--hero1:var(--pc-sa-900);--hero2:var(--pc-sa-700);--glass:#fff;--glass-line:var(--pc-gray-300)}
+:root[data-theme=amethyst] {--pc-accent:#6941C6;--pc-accent-surface:#F4F3FF;--accent:var(--pc-accent);--crystal-bg:var(--pc-gray-50);--crystal-spot:#F4F3FF;--hero1:var(--pc-sa-900);--hero2:var(--pc-sa-700);--glass:#fff;--glass-line:var(--pc-gray-300)}
+html,body,body:has(.directory) {background:var(--pc-gray-50);color:var(--pc-gray-900);font-family:var(--pc-font);font-size:16px;line-height:1.5;background-attachment:scroll}
+button,input,select,textarea,.suite,.locked,.stat-value,.brand small,.code-col,.nav-icon {font-family:var(--pc-font)}
+:where(h1,h2,h3,h4) {line-height:1.35;letter-spacing:normal}
+.page-intro h1,.headline h1,.page-head h2,.preview-page h1 {font-size:30px;font-weight:700;letter-spacing:normal}
+.page-intro p,.headline p,.page-head p,.panel-heading p,.subhead,.hint,.report-note,.footer-note {font-size:14px;color:var(--pc-gray-600);line-height:1.5}
+.eyebrow {color:var(--pc-sa-700);font-size:14px;letter-spacing:normal;font-weight:600}
+.sidebar,.auth-side,.suite,.top,.preview-hero,.hero,.intel-hero,.crystal-hero,.preview-page .crystal-hero,.news-strip,.stat-card.featured,.card.accent {background:var(--pc-sa-900);color:white;box-shadow:none;backdrop-filter:none}
+.sidebar {border-inline-end:1px solid var(--pc-sa-800)}
+.sidebar .brand,.sidebar .brand b,.sidebar .brand h1,.sidebar .brand strong,.auth-side .brand b,.sidebar .nav-icon,.sidebar .nav .symbol {color:#fff}
+.sidebar .brand small,.sidebar .brand p,.sidebar .sidebar-label,.sidebar .nav-label,.sidebar .side-title,.sidebar .sidebar-foot,.sidebar .company-text small,.sidebar .logout,.sidebar .suite-entry,.auth-side .brand small,.auth-side .brand-bottom,.auth-side .auth-message p,.hero p,.hero small,.top small,.preview-hero p,.crystal-hero p,.crystal-hero small,.featured small {color:var(--pc-sa-100)}
+.sidebar .brand-symbol,.sidebar .brand-mark,.sidebar .company-logo,.sidebar .logo,.auth-side .brand-symbol,.top .mark {background:var(--pc-sa-700);color:#fff;border:1px solid var(--pc-sa-200);border-radius:var(--pc-radius)}
+.sidebar .company-switch,.sidebar .sidebar-support {background:var(--pc-sa-800);border:1px solid var(--pc-sa-600);color:#fff;border-radius:var(--pc-radius)}
+.sidebar .sidebar-support small,.sidebar .sidebar-support>span {color:var(--pc-sa-100)}
+.sidebar .nav-link,.sidebar .nav button,.sidebar .nav a {color:#fff;font-size:14px;font-weight:500;min-height:44px;border-radius:var(--pc-control-radius);padding:10px 12px}
+.sidebar .nav-link:hover,.sidebar .nav button:hover,.sidebar .nav a:hover {background:var(--pc-sa-800);color:#fff}
+.sidebar .nav-link.active,.sidebar .nav button.active,.sidebar .nav a.active {background:var(--pc-sa-700);color:#fff;box-shadow:inset -4px 0 var(--pc-sa-200);font-weight:600}
+.suite {font-size:14px;min-height:48px;border-bottom:1px solid var(--pc-sa-700)}
+.suite a {color:#fff;padding:8px 12px;border-radius:4px}
+.suite a:hover {background:var(--pc-sa-800);text-decoration:underline}
+.topbar,.preview-top {background:#fff;color:var(--pc-gray-900);border:0;border-bottom:1px solid var(--pc-gray-200);box-shadow:none;backdrop-filter:none;min-height:64px;height:auto}
+.breadcrumb,.crumb,.separator {color:var(--pc-gray-600);font-size:14px}
+.main-content,.content,.wrap {min-width:0}
+.page-intro,.page-head,.headline {background:transparent;border:0;box-shadow:none;padding:0 0 16px;margin-bottom:24px;border-radius:0}
+.hero,.crystal-hero,.preview-page .crystal-hero,.preview-hero,.intel-hero {border-radius:var(--pc-radius);padding:clamp(24px,4vw,40px);border:0}
+.hero:before,.auth-side:before {background:none}
+.hero img,.auth-side .art-orbit img {filter:none}
+.crystal-orbit,.crystal-orbit div {box-shadow:none;border-color:var(--pc-sa-200);color:#fff}
+.panel,.card:not(.accent),.metric,.stat,.stat-card:not(.featured),.wrap section,.crystal-card,.preview-page .crystal-card,.track,.standalone,.integration-chip,.quick-action,.invoice-paper,.provider,.journey-step>div,.quiz-question,.auth-panel .auth-form,.modal,.three>div,.directory .panel,.preview-mini {background:#fff;border:1px solid var(--pc-gray-300);border-radius:var(--pc-radius);box-shadow:none;backdrop-filter:none;color:var(--pc-gray-900)}
+.directory .panel,.directory .panel:nth-child(2n) {border-top:1px solid var(--pc-gray-300)}
+.panel-heading,.panel-title {border-color:var(--pc-gray-200)}
+.panel-heading h3,.panel-title h3,.crystal-card h3,.card h3 {font-size:18px;font-weight:600;color:var(--pc-gray-900)}
+.stat-grid,.dashboard-panels,.crystal-stack,.grid,.cards,.grid-2,.crystal-chart-grid,.track-grid,.directory {gap:16px}
+.stat-value,.metric-value,.card strong,.insight-number {color:var(--pc-gray-900);font-weight:700}
+.stat-card.featured .stat-value,.card.accent strong,.featured .stat-header {color:#fff}
+.stat-header,.stat-card:not(.featured) small,.metric-detail,.metric-top,.card:not(.accent) small,.crystal-card small,.crystal-muted,.item-description small,.quick-link small,.integration-chip span,.commerce-metrics>div span,.zatca-tiles small,.report-note,.helptext,.muted,.empty,.jawaher-empty,.footer,.foot,.task-meta,.small-note,.auth-disclaimer,.board-row small,.field label {color:var(--pc-gray-600);font-size:14px}
+.stat-icon,.quick-icon,.round-icon,.metric-icon,.account-pill,.avatar,.directory .links i,.code-pill,.zatca-checklist span,.empty-graphic {background:var(--pc-sa-50);color:var(--pc-sa-700);border-radius:var(--pc-radius)}
+.crystal-tiles i,.track i,.shortcuts b,.journey-step>i {background:var(--pc-sa-700);color:white;border-radius:var(--pc-radius)}
+.crystal-bars span,.crystal-progress span,.bar {background:var(--pc-sa-700);box-shadow:none}
+.crystal-ring>div {background:#fff}
+.crystal-progress {background:var(--pc-gray-200)}
+.auth-panel {background:var(--pc-gray-50)}
+.auth-panel .auth-form {padding:clamp(20px,3vw,40px)}
+.auth-form label,.field,.field label,.report-filters label,.formgrid label,form label {color:var(--pc-gray-700);font-size:14px;font-weight:500}
+input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea,.crystal-stack input:not([type=radio]):not([type=checkbox]),.crystal-stack select,.crystal-stack textarea,.preview-page .crystal-card input:not([type=radio]):not([type=checkbox]),.preview-page .crystal-card select,.preview-page .crystal-card textarea {background:#fff;color:var(--pc-gray-900);border:1px solid var(--pc-gray-500);border-radius:var(--pc-control-radius);font-size:14px;min-height:40px;box-shadow:none;max-width:100%}
+input::placeholder,textarea::placeholder {color:var(--pc-gray-500);opacity:1}
+input[type=radio],input[type=checkbox],input[type=range] {accent-color:var(--pc-sa-700)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible {outline:2px solid var(--pc-gray-900)!important;outline-offset:3px;box-shadow:none}
+.sidebar button:focus-visible,.sidebar a:focus-visible,.suite a:focus-visible,.hero a:focus-visible,.crystal-hero button:focus-visible {outline-color:#fff!important}
+button,.primary,.secondary,.btn,.primarybutton,.secondarybutton,.crystal-stack button,.crystal-stack a,.preview-page .crystal-actions button {font-size:14px;letter-spacing:normal;border-radius:var(--pc-control-radius);transition:background-color .15s,border-color .15s,color .15s;box-shadow:none}
+.primary,.small-primary,.btn:not(.secondary):not(.ghost):not(.danger),.primarybutton,.buttons .primary,.zatca-form button.primary,.preview-nav button.active,form button[type=submit] {background:var(--pc-sa-700)!important;color:white!important;border:1px solid var(--pc-sa-700);font-weight:600;min-height:40px;padding:8px 16px}
+.primary:hover:not(:disabled),.small-primary:hover:not(:disabled),.btn:not(.secondary):not(.ghost):not(.danger):hover:not(:disabled),.primarybutton:hover:not(:disabled),form button[type=submit]:hover:not(:disabled) {background:var(--pc-sa-800)!important;border-color:var(--pc-sa-800)}
+.secondary,.btn.secondary,.btn.ghost,.secondarybutton,.print-action,.quick-link,.quick-action,.chips button,.shortcuts button,.report-filters button,.crystal-stack button:not(.primary),.crystal-stack a,.preview-nav button:not(.active),.preview-page .crystal-actions button {background:#fff;color:var(--pc-gray-900);border:1px solid var(--pc-gray-300);min-height:40px;padding:8px 12px}
+.crystal-stack .crystal-tiles button,.quick-link,.quick-action {border-radius:var(--pc-radius);text-align:start}
+.secondary:hover:not(:disabled),.btn.secondary:hover:not(:disabled),.btn.ghost:hover:not(:disabled),.quick-link:hover,.quick-action:hover,.crystal-stack button:hover:not(:disabled),.preview-nav button:hover:not(:disabled) {background:var(--pc-gray-100);color:var(--pc-gray-900);border-color:var(--pc-gray-500);transform:none;box-shadow:none}
+.crystal-stack button[aria-pressed=true],.report-filters button[aria-pressed=true],.intel-tile.chosen,.sector-finance .sector-tile.selected {background:var(--pc-accent-surface);color:var(--pc-gray-900);border-color:var(--pc-accent);outline:2px solid var(--pc-accent);outline-offset:-2px;box-shadow:none}
+.crystal-hero .crystal-actions button,.preview-page .crystal-hero .crystal-actions button,.crystal-hero button {background:transparent;color:#fff;border:1px solid #fff}
+.crystal-hero .crystal-actions button:first-child,.preview-page .crystal-hero .crystal-actions button:first-child {background:#fff;color:var(--pc-sa-900);border-color:#fff}
+.crystal-hero .crystal-actions button:hover:not(:disabled) {background:var(--pc-sa-800);color:white}
+button:disabled,input:disabled,select:disabled,textarea:disabled {opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.danger,.remove {background:var(--pc-error);color:#fff;border-color:var(--pc-error)}
+.text-action,.link-btn,.switch-auth button,.suite-entry,.integration-chip a,.directory .links a,.track li button,.track li a {color:var(--pc-sa-700);font-weight:600}
+.text-action:hover,.link-btn:hover,.integration-chip a:hover,.directory .links a:hover {text-decoration:underline;text-underline-offset:3px}
+.table-wrap,.sector-table {max-width:100%;overflow-x:auto}
+.table-wrap th,.data-table th,.sector-table th,thead th {background:var(--pc-gray-100);color:var(--pc-gray-700);font-weight:600;font-size:14px;text-align:start}
+.table-wrap td,.data-table td,.sector-table td {border-color:var(--pc-gray-200);font-size:14px;color:var(--pc-gray-900)}
+.table-wrap tbody tr:hover,.data-table tbody tr:hover {background:var(--pc-gray-50)}
+.table-wrap tfoot {background:var(--pc-sa-50);color:var(--pc-sa-900)}
+.status,.pill,.badge,.badge-soft,.stat-tag,.code-pill,.env-label,.demo-pill,.outline-badge {border-radius:4px;font-size:12px;font-weight:600}
+.status.posted,.pill.green,.badge.ok,.notice.success,.status-completed {background:var(--pc-sa-100);color:var(--pc-sa-900);border-color:var(--pc-sa-200)}
+.status.draft,.pill:not(.green):not(.gray),.badge.warn,.env-label,.demo-pill,.development-banner,.warning,.risk-banner,.zatca-issues,.notice:not(.error):not(.success) {background:var(--pc-warning-bg);color:var(--pc-warning);border-color:var(--pc-gold-300)}
+.status-pending,.pill.gray,.badge.quiet,.badge-soft,.stat-tag {background:var(--pc-gray-100);color:var(--pc-gray-700)}
+.status-running {color:var(--pc-warning)}
+.notice.error {background:var(--pc-error-bg);color:var(--pc-error);border-color:#FDA29B}
+.development-banner,.notice,.warning,.risk-banner,.banner,.preview-banner,.zatca-issues {border-radius:var(--pc-radius);font-size:14px;line-height:1.5;box-shadow:none}
+.banner,.preview-banner {background:var(--pc-info-bg);color:#1849A9;border:1px solid #B2DDFF}
+.notice strong {color:inherit}
+.certificate-preview,.preview-certificate {background:#fff;border-color:var(--pc-gold-800);outline-color:var(--pc-gold-800);color:var(--pc-gray-900)}
+.certificate-preview span,.certificate-preview h3 {color:var(--pc-gold-800)}
+.final-cert,.guide-code,#toast {background:var(--pc-sa-900);color:#fff}
+.final-cert h3,.final-cert span {color:#fff}
+.auth-credit,.app-footer,.sidebar-foot,.footer {font-size:12px}
+.account-identity {background:#fff;border:1px solid var(--pc-gray-300);border-radius:var(--pc-radius);box-shadow:none}
+.account-identity .account-pill {background:var(--pc-sa-700);color:#fff}
+.sector-finance .sector-tile {border-color:var(--pc-gray-300);border-radius:var(--pc-radius)}
+.sector-finance .sector-message {border-inline-start-color:var(--pc-sa-700);background:var(--pc-sa-50)}
+@media(max-width:720px) {
+ .main-content,.content,.wrap {padding-inline:16px}
+ .topbar {padding-inline:16px;gap:8px;flex-wrap:wrap}
+ .page-intro h1,.headline h1,.page-head h2,.preview-page h1 {font-size:24px}
+ .sidebar .nav-link,.sidebar .nav button,.sidebar .nav a {font-size:14px;min-height:44px}
+ .page-intro,.page-head,.headline {flex-wrap:wrap;gap:12px}
+ .crystal-card,.preview-page .crystal-card {padding:16px}
+ .stat-grid,.dashboard-panels,.crystal-chart-grid,.cards,.grid-2 {gap:12px}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+}
 </style><link rel="stylesheet" href="../assets/glass.css"></head><body><nav class="suite" aria-label="مساحات العمل"><b>ميزان جواهر</b><a href="../index.html">الرئيسية</a><a href="../preview/index.html">المحاسبة</a><a href="../management/index.html">الإدارة</a><a href="../preview/ZATCA_Readiness_Demo.html">جاهزية الفوترة</a></nav><header class="top"><div class="mark">ج</div><div><h2>ميزان جواهر</h2><small>MIZAN JAWAHER | ZATCA Readiness</small></div></header><main class="wrap"><div class="eyebrow">الفوترة الإلكترونية السعودية</div><h1 class="head">لوحة تجهيز الربط مع زاتكا</h1><p class="sub">معاينة تفاعلية مستقلة عن قاعدة البيانات لا ترسل أي مستند. الوحدة الفعلية مضمنة في كود Next.js وNestJS داخل الحزمة.</p><div class="banner"></div><div class="three"><div><small>ملف المنشأة</small><b id="status">بانتظار الإدخال</b></div><div><small>المحاكاة الرسمية</small><b>معطلة لحين تفعيل الشهادات</b></div><div><small>إرسال الإنتاج</small><b>مغلق للأمان</b></div></div><div class="grid"><section class="card"><h3>بيانات المنشأة الضريبية</h3><form id="setup"><label>اسم المنشأة القانوني<input id="name" required placeholder="الاسم بالسجل"></label><label>الرقم الضريبي<input id="vat" required placeholder="15 رقمًا يبدأ وينتهي بـ3" dir="ltr" maxlength="15"></label><label>رقم المبنى<input id="building" required placeholder="4 أرقام" dir="ltr" maxlength="4"></label><label>الرمز البريدي<input id="postal" required placeholder="5 أرقام" dir="ltr" maxlength="5"></label><label>المدينة<input id="city" required placeholder="المدينة"></label><label>اسم وحدة الفوترة<input id="egs" required placeholder="JAWAHER-EGS-01" dir="ltr"></label><button type="submit">فحص البيانات محليًا</button></form><p id="result" class="note" role="status">لا يتم حفظ أو إرسال هذه البيانات إلى أي جهة؛ الفحص داخل المتصفح فقط.</p></section><section class="card"><h3>ما المطلوب للربط الفعلي؟</h3><ol class="steps"><li>استكمال ملف البائع وفواتيره وعنوانه.</li><li>إنشاء XML UBL 2.1 حسب مواصفات الهيئة.</li><li>الحصول على CSR وCSID من بيئة المحاكاة.</li><li>التحقق من التوقيع وQR بواسطة ZATCA SDK.</li><li>اختبار Clearance وReporting والإشعارات.</li><li>إجراء مراجعة أمنية قبل التشغيل الإنتاجي.</li></ol><p class="hint">تتضمن الحزمة المسارات اللازمة لتجارب المحاكاة، لكنها مقفلة افتراضيًا. لا تضعي المفاتيح أو كلمة المرور هنا.</p></section></div></main><footer class="foot">ميزان جواهر — معاينة تقنية توضيحية، وليست وثيقة مطابقة رسمية.</footer><script>document.getElementById('setup').addEventListener('submit',function(e){e.preventDefault();const v=document.getElementById('vat').value,b=document.getElementById('building').value,p=document.getElementById('postal').value;const errors=[];if(!/^3\d{13}3$/.test(v))errors.push('الرقم الضريبي يجب أن يتكون من 15 رقمًا يبدأ وينتهي بـ3');if(!/^\d{4}$/.test(b))errors.push('رقم المبنى يحتاج 4 أرقام');if(!/^\d{5}$/.test(p))errors.push('الرمز البريدي يحتاج 5 أرقام');document.getElementById('result').textContent=errors.length?errors.join(' — '):'اكتمل الفحص الشكلي لهذه الحقول. يجب استكمال حقول العنوان والتوقيع والفوترة قبل أي ربط.';document.getElementById('status').textContent=errors.length?'تحتاج مراجعة':'اجتاز الفحص الشكلي';});</script></body></html>
