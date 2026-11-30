@@ -1,6 +1,8 @@
 import {useState} from 'react';
 
 const reports=[
+ {group:'الإدارة المالية',title:'ورقة عمل القوائم الموحدة',detail:'تجميع الشركات والتسويات اليدوية.',tab:'sector-group'},
+ {group:'الإدارة المالية',title:'الحركة النقدية',detail:'صافي المقبوضات والمدفوعات.',tab:'sector-cash'},
  {group:'المحاسبة',title:'ميزان المراجعة',detail:'راجعي الأرصدة المدينة والدائنة في تاريخ محدد.',tab:'trial'},
  {group:'المحاسبة',title:'حركة حساب',detail:'تتبعي قيود حساب بين تاريخين من دفتر الأستاذ.',tab:'ledger'},
  {group:'المحاسبة',title:'دفتر اليومية',detail:'راجعي بيان القيد وحالته قبل الترحيل.',tab:'journals'},

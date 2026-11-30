@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {sectors,chartFor,certificateAmounts,groupTotals} from '../src/sector-core.ts';
+import {migrations} from '../scripts/migrate.mjs';
+test('all sector charts have unique codes and core automation accounts',()=>{assert.equal(Object.keys(sectors).length,20);for(const k of Object.keys(sectors)){const rows=chartFor(k);assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);for(const code of ['1100','1200','1300','1400','2100','2200','4100','5100'])assert.ok(rows.some(r=>r[0]===code));assert.ok(sectors[k].requirements.length>=3);}});
+test('project certificate exact net and gross',()=>assert.deepEqual(certificateAmounts(10000000n,1000000n,500000n,1500000n),{due:10000000n,total:11500000n}));
+test('project certificate rejects invalid deductions',()=>{assert.throws(()=>certificateAmounts(100n,80n,30n,0n));assert.throws(()=>certificateAmounts(0n,0n,0n,0n));assert.throws(()=>certificateAmounts(100n,-1n,0n,0n));});
+test('consolidation uses correct signs and preserves equation for an elimination',()=>{const rows=[{kind:'asset',debit:'150',credit:'0'},{kind:'liability',debit:'0',credit:'50'},{kind:'income',debit:'0',credit:'100'},{kind:'asset',debit:'0',credit:'20'},{kind:'liability',debit:'20',credit:'0'}];const v=groupTotals(rows);assert.equal(v.asset,13000n);assert.equal(v.liability,3000n);assert.equal(v.asset,v.liability+v.equity+v.income-v.expense);});
+test('group arithmetic retains halala precision at large amounts',()=>assert.equal(groupTotals([{kind:'asset',debit:'99999999999999999999.99',credit:'0.01'}]).asset,9999999999999999999998n));
+test('new migration included and composite project links protected',()=>{assert.ok(migrations.includes('008_sector_finance.sql'));const sql=readFileSync(new URL('../../db/008_sector_finance.sql',import.meta.url),'utf8');assert.match(sql,/FOREIGN KEY\(project_id,company_id\)/);assert.match(sql,/FOREIGN KEY\(journal_id,company_id\)/);assert.match(sql,/ENABLE ROW LEVEL SECURITY/);assert.doesNotMatch(sql,/DROP TABLE|TRUNCATE|DELETE FROM/i);});
