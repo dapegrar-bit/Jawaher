@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {courses} from '../src/academy-content.ts';
+import {migrations} from '../scripts/migrate.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+test('six stations and matching frontend curriculum',()=>{assert.equal(courses.length,6);assert.equal(read('../src/academy-content.ts'),read('../../web/app/academy-content.ts'));for(const c of courses){assert.equal(c.questions.length,3);for(const q of c.questions)assert.ok(q[4]>=0&&q[4]<=2)}});
+test('upgrade is included in migrations and uses non-destructive schema',()=>{assert.ok(migrations.includes('007_academy_agent_bridge.sql'));const s=read('../../db/007_academy_agent_bridge.sql');assert.doesNotMatch(s,/DROP TABLE|TRUNCATE|DELETE FROM/i);for(const t of ['academy_drafts','academy_attempts','assistant_knowledge','bridge_keys'])assert.ok(s.includes(t));assert.match(s,/ENABLE ROW LEVEL SECURITY/)});
+test('academy scopes drafts and history by account and company',()=>{const s=read('../src/server.ts');assert.match(s,/academy_drafts WHERE company_id=\$1 AND user_id=\$2/);assert.match(s,/academy_attempts WHERE company_id=\$1 AND user_id=\$2/);assert.match(s,/action==='retake'\?\{\}/);assert.match(s,/course.questions.reduce/)});
+test('global knowledge is restricted to configured account IDs',()=>{const s=read('../src/server.ts');assert.match(s,/PLATFORM_ADMIN_USER_IDS/);assert.match(s,/global\?user.platformAdmin:role==='owner'/);assert.match(s,/https:\/\/api.openai.com\/v1\/chat\/completions/)});
+test('external key hashed, revocable and ingestion idempotent',()=>{const s=read('../src/server.ts');assert.match(s,/this.hash\(token\)/);assert.match(s,/k.revoked_at IS NULL/);assert.match(s,/ON CONFLICT\(company_id,provider,external_id,record_type\) DO NOTHING/);assert.match(s,/status:'staged'/)});
+test('public API contract has bearer authentication and ingest route',()=>{const d=JSON.parse(read('../../web/public/developer/openapi.json'));assert.deepEqual(d.paths['/integrations/ingest'].post.security,[{bearerAuth:[]}]);assert.equal(d.components.securitySchemes.bearerAuth.scheme,'bearer')});

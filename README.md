@@ -19,3 +19,6 @@ docker compose up -d db redis api web
 
 ## إصلاح النشر على Render
 راجعي [دليل إصلاح team_board](docs/arabic/RENDER_TEAM_BOARD_FIX.md). يبدأ Docker API بعد نجاح ترحيلات قاعدة البيانات، ويتوفر إصلاح SQL محدود في `db/FIX_TEAM_BOARD_RENDER.sql`.
+
+## تحديث 2.1
+راجع [دليل التحديث والتفعيل بالعربية](docs/UPGRADE_2_1_AR.md).

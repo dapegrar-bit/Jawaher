@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-export const migrations=['001_init.sql','002_commerce.sql','003_zatca_preparation.sql','004_supabase_hardening.sql','005_private_workspaces.sql','006_team_board.sql'];
+export const migrations=['001_init.sql','002_commerce.sql','003_zatca_preparation.sql','004_supabase_hardening.sql','005_private_workspaces.sql','006_team_board.sql','007_academy_agent_bridge.sql'];
 const repairable={'005_private_workspaces.sql':'public.private_workspaces','006_team_board.sql':'public.team_board'};
 
 export async function runMigrations(client, log=console.log) {
@@ -34,6 +34,8 @@ export async function runMigrations(client, log=console.log) {
   // Fail before accepting HTTP traffic if required schema objects are unavailable.
   await client.query('SELECT id, company_id, author_id, kind, body, closed, created_at FROM public.team_board LIMIT 0');
   await client.query('SELECT user_id, area, version, payload FROM public.private_workspaces LIMIT 0');
+  await client.query('SELECT display_name,job_title FROM public.app_users LIMIT 0');
+  for(const table of ['academy_drafts','academy_attempts','assistant_knowledge','bridge_keys']) await client.query(`SELECT 1 FROM public.${table} LIMIT 0`);
   log('Database schema ready.');
 }
 

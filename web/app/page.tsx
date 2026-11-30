@@ -2,6 +2,8 @@
 import {ReportsHub,downloadTable} from './ReportsHub';
 import TeamBoard from './TeamBoard';
 import Academy from './Academy';
+import {AccountProfile,AgentAdmin,roles,Profile} from './Upgrade';
+import {PlatformGuide} from './BridgeGuide';
 import {Ledger,ServiceTracks,Assistant} from './FinanceDesk';
 import Intelligence from './Intelligence';
 import Devices from './Devices';
@@ -17,13 +19,16 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'profile' | 'agent-admin' | 'guide' | 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
+  {key:'profile',icon:'♙',label:'ملفي الشخصي',detail:'الاسم والمسمى المهني'},
+  {key:'agent-admin',icon:'✦',label:'لوحة التحكم الأم — بصيرة',detail:'تغذية الوكيل والأسئلة'},
+  {key:'guide',icon:'⌘',label:'دليل المنصة والمطورين',detail:'هيكلة المنصة وأكواد الربط'},
   {key:'news',icon:'◉',label:'أخبار المنشأة',detail:'الإعلانات والتحديثات المنشورة'},
   {key:'news-admin',icon:'＋',label:'إدارة الأخبار والنشر',detail:'استوديو النشر · مدير المنشأة'},
   {key:'invoice-demo',icon:'▤',label:'استوديو الفواتير',detail:'معاينة فاتورة افتراضية وباركود'},
@@ -51,7 +56,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
-const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['sales','invoice-demo','purchases','contacts','catalog']},{title:'المحاسبة',keys:['accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['devices','bridge','settings','news-admin']}];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['sales','invoice-demo','purchases','contacts','catalog']},{title:'المحاسبة',keys:['accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -67,9 +72,9 @@ function Field({label,children}:{label:string;children:React.ReactNode}){return 
 function Empty({title,description}:{title:string;description:string}){return <div className="empty"><div className="empty-graphic">▥</div><b>{title}</b><p>{description}</p></div>}
 
 export default function Home(){
-  const [loading,setLoading]=useState(true),[user,setUser]=useState<{id:string;email:string}|null>(null);
+  const [loading,setLoading]=useState(true),[user,setUser]=useState<Profile|null>(null);
   const [authMode,setAuthMode]=useState<'register'|'login'>('login');
-  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState('');
+  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState(''),[displayName,setDisplayName]=useState('');
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [companies,setCompanies]=useState<Company[]>([]),[company,setCompany]=useState<Company|null>(null),[tab,setTab]=useState<Tab>('dashboard');
   const [ledgerAccount,setLedgerAccount]=useState('');
@@ -107,7 +112,7 @@ export default function Home(){
     e.preventDefault();setBusy(true);setNotice('');
     try{
       const path=authMode==='register'?'/auth/register':'/auth/login';
-      const result=await request(path,{method:'POST',body:JSON.stringify({email,password,...(authMode==='register'?{companyName}:{})})});
+      const result=await request(path,{method:'POST',body:JSON.stringify({email,password,...(authMode==='register'?{companyName,displayName}:{})})});
       setUser(result.user);await fetchCompanies();setPassword('');setTab('dashboard');
     }catch(e){setNotice((e as Error).message)}finally{setBusy(false)}
   }
@@ -161,6 +166,7 @@ export default function Home(){
       <div className="mobile-brand"><b>ميزان جواهر</b></div>
       <div className="eyebrow">بوابة المنشأة</div><h2>{authMode==='register'?'أنشئي مساحة عملك':'مرحبًا بعودتك'}</h2>
       <p>{authMode==='register'?'أنشئي حسابك لفتح مساحة عمل للمنشأة.':'سجّلي الدخول للوصول إلى حسابات منشأتك ومهام الفريق.'}</p>
+      {authMode==='register'&&<Field label="الاسم الكامل"><input required maxLength={120} value={displayName} onChange={e=>setDisplayName(e.target.value)}/></Field>}
       {authMode==='register'&&<Field label="اسم المنشأة"><input required placeholder="مثال: شركة جواهر للخدمات" value={companyName} maxLength={180} onChange={e=>setCompanyName(e.target.value)}/></Field>}
       <Field label="البريد الإلكتروني"><input dir="ltr" type="email" required placeholder="name@company.com" value={email} onChange={e=>setEmail(e.target.value)}/></Field>
       <Field label="كلمة المرور"><input dir="ltr" type="password" required minLength={authMode==='register'?12:1} placeholder={authMode==='register'?'12 حرفًا على الأقل':'كلمة المرور'} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
@@ -175,10 +181,10 @@ export default function Home(){
       <div className="sidebar-label">مساحة العمل</div>
       {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
-      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>k!=='news-admin'||company?.role==='owner').map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
+      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
-    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><span className="account-pill">{user.email.slice(0,1).toUpperCase()}</span></div></header>
+    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><button className="account-identity" onClick={()=>go('profile')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       
@@ -190,7 +196,10 @@ export default function Home(){
       {company&&tab==='devices'&&<Devices key={company.id} cid={company.id}/>}
       {company&&tab==='intelligence'&&<Intelligence key={company.id} journals={journals} trial={trial} go={go}/>}
       {tab==='reports'&&<><CrystalDashboard chartsOnly journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/><ReportsHub go={go}/></>}
-      {tab==='academy'&&<Academy go={go} scope={(company?.id||'none')+':'+user.id}/>}
+      {company&&tab==='academy'&&<Academy key={company.id+':'+user.id} go={go} cid={company.id} trainee={user.display_name||''}/>}
+      {tab==='profile'&&<AccountProfile key={user.id} user={user} role={company?.role||''} company={company?.name||''} save={setUser}/>}
+      {tab==='guide'&&<PlatformGuide go={go}/>}
+      {company&&tab==='agent-admin'&&(company.role==='owner'||user.platformAdmin? <AgentAdmin key={company.id} cid={company.id}/>:<p>هذه الصفحة للمالك أو مدير المنصة فقط.</p>)}
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
       {company&&tab==='services'&&<ServiceTracks owner={company.role==='owner'} go={go} scope={company.id+':'+user.id}/>}
       {company&&tab==='assistant'&&<Assistant key={company.id} cid={company.id} go={go}/>}

@@ -1,5 +1,6 @@
 'use client';
-import {useState, type FormEvent} from 'react';
+import {useState, useEffect, type FormEvent} from 'react';
+import {upgradeCall} from './Upgrade';
 import {useSaved} from './Crystal';
 
 const tracks = [
@@ -28,10 +29,12 @@ export function Ledger({cid,accounts,initial}:{cid:string;accounts:{id:string;co
   <p role="status">{busy?'جارٍ استخراج الحركات…':error}</p>{report&&<><h2>{report.code} · {report.name}</h2><p>رصيد أول الفترة <b>{balance(report.opening)}</b>　 |　 رصيد آخر الفترة <b>{balance(report.closing)}</b></p><div className="table-wrap"><table><thead><tr>{['التاريخ','مرجع القيد','البيان','مدين','دائن','الرصيد الجاري'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{report.rows.map((r,i)=><tr key={i}><td>{r.date}</td><td title={r.entry}>{r.entry.slice(0,8)}</td><td>{r.memo}</td><td>{r.debit}</td><td>{r.credit}</td><td>{balance(r.balance)}</td></tr>)}</tbody></table></div>{!report.rows.length&&<p>لا توجد حركة مرحّلة لهذا الحساب في الفترة المحددة.</p>}</>}</section>;
 }
 export function Assistant({cid,go}:{cid:string;go:(key:string)=>void}){
+ const [questions,setQuestions]=useState<string[]>([]),[configured,C]=useState(false);
+ useEffect(()=>{let alive=true;upgradeCall<{questions:string[];cloudConfigured:boolean;localConfigured:boolean}>(`/companies/${cid}/agent`).then(d=>{if(alive){setQuestions(d.questions);C(d.cloudConfigured||d.localConfigured)}}).catch(()=>{});return()=>{alive=false}},[cid]);
  const [question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[reply,setReply]=useState<{mode:string;text:string;target?:string}|null>(null);
  async function ask(q:string){if(!q.trim()||busy)return;setQuestion(q);setBusy(true);setReply(null);
  try{const res=await fetch('/backend/companies/'+cid+'/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
  if(res.status===401){location.replace('/');return;}const data=await res.json();if(!res.ok)throw Error(typeof data.message==='string'?data.message:'تعذّر الاتصال');setReply(data);}
  catch(e){setReply({mode:'حالة الاتصال',text:(e as Error).message});}finally{setBusy(false);}}
- return <section className="track assistant"><i aria-hidden="true">✦</i><h2>اسألي بصيرة</h2><p>مساعدك المحاسبي العام: القيود، التكاليف، المعايير، التحليل المالي والضرائب. عند تشغيل النموذج المحلي يمكنك طرح أسئلة خارج المنصة.</p><div className="chips">{['كم قيدًا ينتظر الترحيل؟','كيف أتابع التحصيل؟','كيف أراجع حركة حساب؟','ما الفرق بين الأساس النقدي والاستحقاق؟','كيف أحسب نقطة التعادل؟'].map(q=><button key={q} disabled={busy} onClick={()=>ask(q)}>{q}</button>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>سؤالك<textarea required maxLength={2000} value={question} onChange={e=>setQuestion(e.target.value)}/></label><button disabled={busy||!question.trim()} className="primary">{busy?'جارٍ إعداد الإجابة…':'إرسال السؤال'}</button></form>{reply&&<div className="answer" role="status"><b>{reply.mode}</b><p>{reply.text}</p>{reply.target&&<button className="text-action" onClick={()=>go(reply.target!)}>فتح الأداة المقترحة ←</button>}</div>}</section>;
+ return <section className="track assistant"><i aria-hidden="true">✦</i><h2>اسألي بصيرة</h2><p>مساعدك المحاسبي العام: القيود، التكاليف، المعايير، التحليل المالي والضرائب. يمكنك طرح أسئلة معرفية عامة خارج المنصة عند تفعيل النموذج. لا ترسل بيانات سرية.</p><p className="crystal-muted">{configured?'تم إعداد نموذج (يُختبر عند السؤال)':'قاعدة المعرفة متاحة؛ النموذج المفتوح غير مهيأ'}</p><div className="chips">{(questions.length?questions:['كم قيدًا ينتظر الترحيل؟','كيف أتابع التحصيل؟','كيف أراجع حركة حساب؟','ما الفرق بين الأساس النقدي والاستحقاق؟','كيف أحسب نقطة التعادل؟']).map(q=><button key={q} disabled={busy} onClick={()=>ask(q)}>{q}</button>)}</div><form onSubmit={e=>{e.preventDefault();ask(question);}}><label>سؤالك<textarea required maxLength={2000} value={question} onChange={e=>setQuestion(e.target.value)}/></label><button disabled={busy||!question.trim()} className="primary">{busy?'جارٍ إعداد الإجابة…':'إرسال السؤال'}</button></form>{reply&&<div className="answer" role="status"><b>{reply.mode}</b><p>{reply.text}</p>{reply.target&&<button className="text-action" onClick={()=>go(reply.target!)}>فتح الأداة المقترحة ←</button>}</div>}</section>;
 }
