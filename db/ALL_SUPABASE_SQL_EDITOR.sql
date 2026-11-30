@@ -1,6 +1,10 @@
 -- جواهر ميزان | Supabase Database Setup v2
 -- Execute only in a new or backed-up Supabase project using SQL Editor; test first.
 
+BEGIN;
+SELECT pg_advisory_xact_lock(739026, 20261130);
+SET LOCAL search_path TO public, extensions;
+
 -- ===== 001_init.sql =====
 -- JAWAHER MIZAN v0.1 - starter schema for an SAR-only pilot, NOT a ZATCA production ledger.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -255,7 +259,6 @@ ALTER TABLE public.zatca_document_preparations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.zatca_simulation_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jawaher_schema_migrations ENABLE ROW LEVEL SECURITY;
 
-INSERT INTO jawaher_schema_migrations(name) VALUES ('001_init.sql'),('002_commerce.sql'),('003_zatca_preparation.sql'),('004_supabase_hardening.sql') ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS private_workspaces (
  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
  area text NOT NULL CHECK (area IN ('management','practice')),
@@ -287,3 +290,9 @@ DO $$ BEGIN
 END $$;
 ALTER TABLE memberships DROP CONSTRAINT IF EXISTS memberships_role_check;
 ALTER TABLE memberships ADD CONSTRAINT memberships_role_check CHECK (role IN ('owner','accountant','accounts_manager','viewer'));
+
+INSERT INTO public.jawaher_schema_migrations(name) VALUES
+ ('001_init.sql'),('002_commerce.sql'),('003_zatca_preparation.sql'),
+ ('004_supabase_hardening.sql'),('005_private_workspaces.sql'),('006_team_board.sql')
+ ON CONFLICT (name) DO NOTHING;
+COMMIT;

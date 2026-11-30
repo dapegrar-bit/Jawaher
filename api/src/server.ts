@@ -1,5 +1,5 @@
 import { AuthRateLimiter } from './rate-limit';
-import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, Post, Body, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, Post, Body, Query, Req, Res, UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
 import { Pool, PoolClient } from 'pg';
 import { randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -380,14 +380,22 @@ class JawaherService {
     if (!result.rowCount) throw new ConflictException('توجد نسخة أحدث');
     return result.rows[0];
   }
-  async checkHealth(){await this.db.pool.query('SELECT 1');return {status:'ok',database:'connected',version:'2.0.0'};}
+  async checkHealth(){
+    try {
+      await this.db.pool.query('SELECT id, company_id, author_id, kind, body, closed, created_at FROM team_board LIMIT 0');
+      await this.db.pool.query('SELECT user_id, area, version, payload FROM private_workspaces LIMIT 0');
+      return {status:'ok',database:'connected',schema:'ready',version:'2.0.0'};
+    } catch {
+      throw new ServiceUnavailableException({status:'unavailable',message:'Database or required schema is not ready'});
+    }
+  }
 }
 @Controller()
 class JawaherController {
   constructor(private readonly app:JawaherService, private readonly limiter:AuthRateLimiter) {}
   @Get('workspaces/:area') workspace(@Req() req:Request,@Param('area') area:string){return this.app.workspace(req,area);}
   @Post('workspaces/:area') saveWorkspace(@Req() req:Request,@Param('area') area:string,@Body() body:any){return this.app.workspace(req,area,body);}
-  @Get('health') health(){return this.app.checkHealth();}
+  @Get(['','health']) health(){return this.app.checkHealth();}
   @Post('auth/register') async register(@Req() req:Request,@Body() body:any,@Res({passthrough:true}) res:Response){await this.limiter.check(req,'register',String(body?.email||''));return this.app.register(body,res);}
   @Post('auth/login') async login(@Req() req:Request,@Body() body:any,@Res({passthrough:true}) res:Response){await this.limiter.check(req,'login',String(body?.email||''));return this.app.login(body,res);}
   @Post('auth/logout') logout(@Req() req:Request,@Res({passthrough:true}) res:Response){return this.app.logout(req,res);}

@@ -25,3 +25,21 @@ test('Supabase migrator and Render config included',()=>{
 test('Redis used for auth rate limiting',()=> {
  const s=read('../src/rate-limit.ts');assert.match(s,/redis\.incr/);assert.match(s,/REDIS_URL/);
 });
+
+test('Docker starts API only after successful database migration',()=>{
+ const docker=read('../Dockerfile');
+ assert.match(docker,/node scripts\/migrate\.mjs && exec node dist\/main\.js/);
+ assert.match(read('../../render.yaml'),/healthCheckPath: \/health/);
+ const server=read('../src/server.ts');
+ assert.match(server,/checkHealth\(\)[\s\S]*FROM team_board LIMIT 0/);
+ assert.match(server,/ServiceUnavailableException/);
+});
+
+test('manual repair is transactional and preserves board access controls',()=>{
+ const sql=read('../../db/FIX_TEAM_BOARD_RENDER.sql');
+ assert.match(sql,/BEGIN;[\s\S]*COMMIT;/);
+ assert.match(sql,/CREATE TABLE IF NOT EXISTS team_board/);
+ assert.match(sql,/ALTER TABLE team_board ENABLE ROW LEVEL SECURITY/);
+ assert.match(sql,/ON CONFLICT \(name\) DO NOTHING/);
+ assert.doesNotMatch(sql,/DROP TABLE|TRUNCATE|DELETE FROM/i);
+});

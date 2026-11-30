@@ -15,4 +15,4 @@ COPY --from=build /app/api/dist ./dist
 COPY api/scripts ./scripts
 COPY db /app/db
 EXPOSE 4000
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "node scripts/migrate.mjs && exec node dist/main.js"]

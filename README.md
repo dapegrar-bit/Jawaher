@@ -15,3 +15,7 @@ docker compose up -d db redis api web
 
 ## Crystal Edition
 افتح `Crystal-Preview.html` مباشرة في المتصفح لمعاينة التصميم والتفاعلات ببيانات افتراضية. ملفات `web` و`api` تتضمن التعديلات الفعلية. راجع `docs/CRYSTAL_RELEASE.md` لنطاق الإصدار والقيود.
+
+
+## إصلاح النشر على Render
+راجعي [دليل إصلاح team_board](docs/arabic/RENDER_TEAM_BOARD_FIX.md). يبدأ Docker API بعد نجاح ترحيلات قاعدة البيانات، ويتوفر إصلاح SQL محدود في `db/FIX_TEAM_BOARD_RENDER.sql`.
