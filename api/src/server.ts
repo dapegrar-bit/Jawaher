@@ -1,3 +1,4 @@
+import {quoteTotals} from './professional-quotes';
 import {sectors,chartFor,certificateAmounts,groupTotals} from './sector-core';
 import {courses} from './academy-content';
 import { AuthRateLimiter } from './rate-limit';
@@ -412,6 +413,59 @@ class JawaherService {
     const raw:[string,bigint,bigint,string][]=[['1300',due,0n,'asset'],['1350',retention,0n,'asset'],['2350',advance,0n,'liability'],[treatment==='revenue'?'4200':'1360',0n,gross,treatment==='revenue'?'income':'asset'],['2200',0n,vat,'liability']];const lines=raw.filter(x=>x[1]>0n||x[2]>0n);const accounts=await c.query('SELECT id,code,kind FROM accounts WHERE company_id=$1 AND code=ANY($2::text[]) AND active AND postable FOR SHARE',[cid,lines.map(x=>x[0])]);ensure(lines.every(l=>accounts.rows.some(a=>a.code===l[0]&&a.kind===l[3])),'ثبتي دليل المشاريع وتحققي من حساباته');const j=await c.query('INSERT INTO journal_entries(company_id,period_id,entry_date,memo,idempotency_key,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',[cid,period.rows[0].id,date,`مستخلص ${reference} — ${p.rows[0].name}`,randomUUID(),user.id]);for(const [code,d,cr] of lines)await c.query('INSERT INTO journal_lines(company_id,entry_id,account_id,debit,credit) VALUES($1,$2,$3,$4,$5)',[cid,j.rows[0].id,accounts.rows.find(a=>a.code===code).id,amount(d),amount(cr)]);
     const r=await c.query('INSERT INTO project_certificates(company_id,project_id,reference,certificate_date,gross,retention,advance,vat,due,treatment,journal_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id',[cid,b.projectId,reference,date,amount(gross),amount(retention),amount(advance),amount(vat),amount(due),treatment,j.rows[0].id]);await c.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'certificate.drafted',$3)",[cid,user.id,r.rows[0].id]);return {id:r.rows[0].id,journalId:j.rows[0].id,due:amount(due)};});
   }
+  async professionalQuotes(req:Request,cid:string){
+    await this.allow(req,cid);
+    const out=await this.db.pool.query(`SELECT q.id,q.reference,q.client_name,q.current_version,q.status,q.created_at,
+      v.net::text,v.tax::text,v.gross::text,v.technical_scope,v.deliverables,v.payment_terms,v.lines,
+      (SELECT id FROM professional_contracts c WHERE c.quote_id=q.id) AS contract_id
+      FROM professional_quotes q JOIN professional_quote_versions v ON v.quote_id=q.id AND v.version=q.current_version
+      WHERE q.company_id=$1 ORDER BY q.created_at DESC LIMIT 300`,[cid]);return out.rows;
+  }
+  async createProfessionalQuote(req:Request,cid:string,b:any){
+    const {user}=await this.allow(req,cid,true);
+    const reference=nonempty(b?.reference,'رقم العرض',70),client=nonempty(b?.clientName,'العميل',180);
+    const scope=nonempty(b?.technicalScope,'النطاق الفني',4000),deliverables=nonempty(b?.deliverables,'المخرجات',4000),terms=nonempty(b?.paymentTerms,'شروط الدفع',2000);
+    let v;try{v=quoteTotals(b?.lines);}catch(e){throw new BadRequestException((e as Error).message);}
+    return this.db.transaction(async c=>{
+      const q=(await c.query('INSERT INTO professional_quotes(company_id,reference,client_name,created_by) VALUES($1,$2,$3,$4) RETURNING id,reference,status,current_version',[cid,reference,client,user.id])).rows[0];
+      await c.query(`INSERT INTO professional_quote_versions(company_id,quote_id,version,technical_scope,deliverables,payment_terms,lines,net,tax,gross,created_by)
+        VALUES($1,$2,1,$3,$4,$5,$6::jsonb,$7,$8,$9,$10)`,[cid,q.id,scope,deliverables,terms,JSON.stringify(v.lines),v.net,v.tax,v.gross,user.id]);
+      await c.query(`INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'waem.quote.created',$3)`,[cid,user.id,q.id]);return q;
+    });
+  }
+  async quoteAction(req:Request,cid:string,qid:string,b:any){
+    const {user,role}=await this.allow(req,cid,true);ensure(isUuid(qid),'معرف العرض غير صالح');
+    const action=checkKind(b?.action,['revise','send','accept','reject','contract'],'الإجراء');
+    if(['accept','contract'].includes(action)&&!['owner','accounts_manager'].includes(role))throw new ForbiddenException('الاعتماد أو إنشاء العقد للمدير فقط');
+    return this.db.transaction(async c=>{
+      const q=(await c.query('SELECT * FROM professional_quotes WHERE id=$1 AND company_id=$2 FOR UPDATE',[qid,cid])).rows[0];
+      if(!q)throw new NotFoundException('عرض السعر غير موجود');
+      if(action==='revise'){
+        ensure(['draft','sent','rejected'].includes(q.status),'العرض المعتمد لا يعدل؛ يلزمه ملحق عقد جديد');
+        const scope=nonempty(b?.technicalScope,'النطاق الفني',4000),deliverables=nonempty(b?.deliverables,'المخرجات',4000),terms=nonempty(b?.paymentTerms,'شروط الدفع',2000);
+        let v;try{v=quoteTotals(b?.lines);}catch(e){throw new BadRequestException((e as Error).message);}
+        const version=q.current_version+1;
+        await c.query(`INSERT INTO professional_quote_versions(company_id,quote_id,version,technical_scope,deliverables,payment_terms,lines,net,tax,gross,created_by)
+          VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11)`,[cid,qid,version,scope,deliverables,terms,JSON.stringify(v.lines),v.net,v.tax,v.gross,user.id]);
+        await c.query("UPDATE professional_quotes SET current_version=$1,status='draft',updated_at=now() WHERE id=$2 AND company_id=$3",[version,qid,cid]);
+      }else if(action==='send'||action==='accept'||action==='reject'){
+        const valid=action==='send'?q.status==='draft':q.status==='sent';
+        ensure(valid,`لا يمكن تنفيذ ${action} من الحالة الحالية`);
+        const newStatus=action==='send'?'sent':action==='accept'?'accepted':'rejected';
+        await c.query('UPDATE professional_quotes SET status=$1,updated_at=now() WHERE id=$2 AND company_id=$3',[newStatus,qid,cid]);
+      }else{
+        ensure(q.status==='accepted','لا يمكن إنشاء عقد إلا من عرض معتمد');
+        const reference=nonempty(b?.contractReference,'رقم العقد',70);
+        const ver=(await c.query('SELECT * FROM professional_quote_versions WHERE quote_id=$1 AND company_id=$2 AND version=$3',[qid,cid,q.current_version])).rows[0];
+        const snapshot={quoteReference:q.reference,quoteVersion:ver.version,technicalScope:ver.technical_scope,deliverables:ver.deliverables,paymentTerms:ver.payment_terms,lines:ver.lines,net:ver.net,tax:ver.tax,gross:ver.gross};
+        const ct=(await c.query(`INSERT INTO professional_contracts(company_id,quote_id,quote_version_id,contract_reference,client_name,agreement_snapshot,created_by)
+          VALUES($1,$2,$3,$4,$5,$6::jsonb,$7) RETURNING id,contract_reference`,[cid,qid,ver.id,reference,q.client_name,JSON.stringify(snapshot),user.id])).rows[0];
+        await c.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'waem.contract.created',$3)",[cid,user.id,ct.id]);return ct;
+      }
+      await c.query('INSERT INTO audit_events(company_id,actor_id,event,object_id,metadata) VALUES($1,$2,$3,$4,$5::jsonb)',[cid,user.id,'waem.quote.'+action,qid,JSON.stringify({version:q.current_version})]);
+      return {id:qid,action,success:true};
+    });
+  }
   async cashOverview(req:Request,cid:string,from:string,to:string){await this.allow(req,cid);from=dateOnly(from);to=dateOnly(to);ensure(from<=to,'الفترة غير صالحة');const r=await this.db.pool.query(`SELECT j.id,j.entry_date::text AS entry_date,j.memo,SUM(l.debit-l.credit)::text AS net FROM journal_entries j JOIN journal_lines l ON l.entry_id=j.id AND l.company_id=j.company_id JOIN accounts a ON a.id=l.account_id AND a.company_id=j.company_id WHERE j.company_id=$1 AND j.status='posted' AND j.entry_date<=$2 AND a.code IN ('1100','1200') GROUP BY j.id ORDER BY j.entry_date,j.id`,[cid,to]);let opening=0n,inflow=0n,outflow=0n;const rows=[];for(const row of r.rows){const v=String(row.net);const n=v.startsWith('-')?-parseHalalas(v.slice(1)):parseHalalas(v);if(row.entry_date<from)opening+=n;else{if(n>0n)inflow+=n;else outflow-=n;rows.push(row);}}return {from,to,opening:amount(opening),inflow:amount(inflow),outflow:amount(outflow),closing:amount(opening+inflow-outflow),rows};}
   async addGroupCompany(req:Request,cid:string,b:any){const {user,role}=await this.allow(req,cid,true);ensure(role==='owner','للمالك فقط');const name=nonempty(b.name,'اسم الشركة');return this.db.transaction(async c=>{const r=await c.query('INSERT INTO companies(tenant_id,name) SELECT tenant_id,$2 FROM companies WHERE id=$1 RETURNING id,name',[cid,name]);const id=r.rows[0].id;await c.query("INSERT INTO memberships(company_id,user_id,role) VALUES($1,$2,'owner')",[id,user.id]);const y=new Date().getUTCFullYear();await c.query('INSERT INTO fiscal_periods(company_id,title,starts_on,ends_on) VALUES($1,$2,$3,$4)',[id,`السنة المالية ${y}`,`${y}-01-01`,`${y}-12-31`]);for(const [code,n,k] of CHART)await c.query('INSERT INTO accounts(company_id,code,name,kind) VALUES($1,$2,$3,$4)',[id,code,n,k]);await c.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'group.company.created',$3)",[cid,user.id,id]);return r.rows[0];});}
   async groupReport(req:Request,cid:string,b:any){const {user}=await this.allow(req,cid);const date=dateOnly(b.asOf),from=dateOnly(b.from);ensure(from<=date,'الفترة غير صالحة');ensure(Array.isArray(b.companyIds)&&b.companyIds.length<=50&&b.companyIds.every(isUuid),'الشركات غير صالحة');const ids=[...new Set<string>([cid,...b.companyIds])];const allowed=await this.db.pool.query('SELECT c.id,c.name FROM companies c JOIN memberships m ON m.company_id=c.id AND m.user_id=$2 WHERE c.tenant_id=(SELECT tenant_id FROM companies WHERE id=$1) AND c.id=ANY($3::uuid[])',[cid,user.id,ids]);ensure(allowed.rows.length===ids.length,'الشركات خارج المجموعة أو غير مصرح بها');ensure(Array.isArray(b.adjustments)&&b.adjustments.length<=200,'التسويات غير صالحة');const adjustments=b.adjustments.map((a:any)=>({kind:checkKind(a.kind,ACCOUNT_KINDS,'نوع الحساب'),memo:nonempty(a.memo,'وصف التسوية',300),debit:amount(moneyInput(a.debit,'مدين')),credit:amount(moneyInput(a.credit,'دائن'))}));if(adjustments.length){try{validateBalancedLines(adjustments.map((a:any)=>({...a,accountId:'group'})));}catch(e){throw new BadRequestException((e as Error).message);}}
@@ -460,6 +514,9 @@ class JawaherController {
   @Get('companies/:cid/projects') projects(@Req() q:Request,@Param('cid') c:string){return this.app.sectorProjects(q,c);}
   @Post('companies/:cid/projects') createProject(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.sectorProjects(q,c,b);}
   @Post('companies/:cid/project-certificates') certificate(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.certificate(q,c,b);}
+  @Get('companies/:cid/professional-quotes') professionalQuotes(@Req() q:Request,@Param('cid') c:string){return this.app.professionalQuotes(q,c);}
+  @Post('companies/:cid/professional-quotes') createProfessionalQuote(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.createProfessionalQuote(q,c,b);}
+  @Post('companies/:cid/professional-quotes/:qid/action') quoteAction(@Req() q:Request,@Param('cid') c:string,@Param('qid') id:string,@Body() b:any){return this.app.quoteAction(q,c,id,b);}
   @Get('companies/:cid/cash-overview') cashOverview(@Req() q:Request,@Param('cid') c:string,@Query('from') f:string,@Query('to') t:string){return this.app.cashOverview(q,c,f,t);}
   @Post('companies/:cid/group-company') groupCompany(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.addGroupCompany(q,c,b);}
   @Post('companies/:cid/group-report') groupReport(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.groupReport(q,c,b);}
