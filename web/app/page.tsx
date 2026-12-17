@@ -1,4 +1,5 @@
 import ProfessionalQuotes from './ProfessionalQuotes';
+import WaemOperations from './WaemOperations';
 'use client';
 import SectorFinance from './SectorFinance';
 import {sectors} from './sector-core';
@@ -22,13 +23,14 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'professional-quotes' | 'sector-settings' | 'sector-chart' | 'sector-projects' | 'sector-cash' | 'sector-group' | 'sector-treatments' | 'profile' | 'agent-admin' | 'guide' | 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'waem-operations' | 'professional-quotes' | 'sector-settings' | 'sector-chart' | 'sector-projects' | 'sector-cash' | 'sector-group' | 'sector-treatments' | 'profile' | 'agent-admin' | 'guide' | 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
+  {key:'waem-operations',icon:'◈',label:'وائم | خريطة 32 وحدة',detail:'الفهرس التشغيلي ونقاط الدخول وحالة التنفيذ'},
   {key:'professional-quotes',icon:'▤',label:'عروض وائم والعقود',detail:'عروض فنية ومالية بإصدارات معتمدة'},
   {key:'sector-settings',icon:'⚙',label:'القطاع والسياسات المحاسبية',detail:'إعداد نشاط المنشأة والمعايير'},
   {key:'sector-chart',icon:'▦',label:'أدلة الحسابات القطاعية',detail:'قوالب وتخصيص'},
@@ -66,7 +68,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
-const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'المحاسبة',keys:['sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['waem-operations','dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'المحاسبة',keys:['sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -204,8 +206,10 @@ export default function Home(){
       
       {company&&tab.startsWith('sector-')&&<SectorFinance key={company.id+tab} mode={tab.slice(7)} cid={company.id} role={company.role} accounts={accounts} companies={companies} request={request} refresh={()=>refresh(company.id)} onCompanies={fetchCompanies} onSettings={s=>setSector(s.sector)} go={go}/>}
       {company&&(tab==='news'||tab==='news-admin')&&<NewsCenter key={company.id+tab} cid={company.id} owner={company.role==='owner'} admin={tab==='news-admin'&&company.role==='owner'} go={go} request={request}/>}
+      {company&&tab==='waem-operations'&&<WaemOperations go={go}/>}
       {company&&tab==='professional-quotes'&&<ProfessionalQuotes key={company.id} cid={company.id} role={company.role}/>}
       {company&&tab==='invoice-demo'&&<InvoiceStudio key={company.id} cid={company.id} go={go}/>}
+      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>جديد: مركز نظام وائم المالي</strong><p>استعرضي جميع الوحدات الـ32 وحددي الوظائف المتاحة والناقصة، ثم انتقلي مباشرة إلى الشاشة الفعلية.</p></div><button type="button" className="primary" onClick={()=>go('waem-operations')}>افتحي خريطة وائم ←</button></div>}
       {tab==='dashboard'&&<CrystalDashboard journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/>}
       {company&&tab==='dashboard'&&<TeamBoard key={company.id} cid={company.id} role={company.role} dashboard={tab==='dashboard'} request={request} go={go}/>}
       {company&&tab==='universe'&&<Universe go={go} cid={company.id}/>}

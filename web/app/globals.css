@@ -215,3 +215,14 @@ button:disabled,input:disabled,select:disabled,textarea:disabled {opacity:.5;cur
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 }
+
+/* WAEM operations map v2.4 — explicit feature states; no placeholder screens */
+.waem-home-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px 24px;margin-bottom:18px;background:linear-gradient(120deg,#143d50,#234e63);border-radius:14px;color:#fff}
+.waem-home-banner p{margin:5px 0 0;color:#e2e9ee}.waem-home-banner .primary{background:#fff!important;color:#143d50!important;border-color:#fff!important}
+.waem-map .waem-note{border:1px solid #e5d9bd;background:#fffaf0;padding:14px;border-radius:9px;margin:12px 0 20px;line-height:1.8;color:#4e4437}
+.waem-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.waem-stats>div{border:1px solid #dce3e7;border-radius:12px;padding:14px;background:#f8fbfd;display:flex;flex-direction:column;gap:6px}.waem-stats b{font-size:25px;color:#173b50}.waem-stats span{font-size:13px;color:#4f6574}
+.waem-search{display:block;margin-bottom:18px;font-weight:600}.waem-search input{display:block;margin-top:8px;width:100%}
+.waem-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,285px);gap:18px;align-items:start}.waem-category{font-size:16px;color:#1a4257;margin:20px 0 10px}.waem-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px}.waem-unit{display:flex;flex-direction:column;align-items:flex-start;gap:9px;text-align:right;padding:14px;background:#fff;color:#173b50;border:1px solid #d9e3e7;border-radius:11px;cursor:pointer;min-height:130px}.waem-unit.selected{outline:2px solid #205e7b;background:#f1f8fc}.waem-unit-id{display:inline-block;border-radius:6px;padding:4px 9px;background:#dfebf0;color:#16415b;font-weight:700;font-size:13px}.waem-availability{font-size:12px}.waem-availability.linked{color:#276044}.waem-availability.pending{color:#916018}.waem-details{position:sticky;top:16px;border:1px solid #dce3e7;border-radius:12px;padding:18px;background:#f8fafb}.waem-details p{line-height:1.9}.waem-details button{margin-top:10px}
+@media(max-width:800px){.waem-layout{grid-template-columns:1fr}.waem-details{position:static}.waem-stats{grid-template-columns:1fr}}
+
+.waem-version-history{margin-top:18px;padding:18px;background:#f8fbfc;border:1px solid #dce3e7;border-radius:12px}.waem-version-history td{max-width:280px;white-space:pre-wrap}

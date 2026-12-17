@@ -421,6 +421,26 @@ class JawaherService {
       FROM professional_quotes q JOIN professional_quote_versions v ON v.quote_id=q.id AND v.version=q.current_version
       WHERE q.company_id=$1 ORDER BY q.created_at DESC LIMIT 300`,[cid]);return out.rows;
   }
+  async professionalQuoteVersions(req:Request,cid:string,qid:string){
+    await this.allow(req,cid);ensure(isUuid(qid),'معرف العرض غير صالح');
+    const q=await this.db.pool.query(`SELECT v.version,v.technical_scope,v.deliverables,v.payment_terms,v.lines,
+      v.net::text AS net,v.tax::text AS tax,v.gross::text AS gross,v.created_at
+      FROM professional_quote_versions v JOIN professional_quotes q
+      ON q.id=v.quote_id AND q.company_id=v.company_id
+      WHERE v.company_id=$1 AND v.quote_id=$2 ORDER BY v.version DESC`,[cid,qid]);
+    return q.rows;
+  }
+  async professionalContracts(req:Request,cid:string){
+    await this.allow(req,cid);
+    const q=await this.db.pool.query(`SELECT c.id,c.contract_reference,c.client_name,c.created_at,
+     q.reference AS quote_reference,v.version AS quote_version,
+     v.net::text AS net,v.tax::text AS tax,v.gross::text AS gross
+     FROM professional_contracts c
+     JOIN professional_quotes q ON q.id=c.quote_id AND q.company_id=c.company_id
+     JOIN professional_quote_versions v ON v.id=c.quote_version_id AND v.company_id=c.company_id
+     WHERE c.company_id=$1 ORDER BY c.created_at DESC LIMIT 300`,[cid]);
+    return q.rows;
+  }
   async createProfessionalQuote(req:Request,cid:string,b:any){
     const {user}=await this.allow(req,cid,true);
     const reference=nonempty(b?.reference,'رقم العرض',70),client=nonempty(b?.clientName,'العميل',180);
@@ -515,7 +535,9 @@ class JawaherController {
   @Post('companies/:cid/projects') createProject(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.sectorProjects(q,c,b);}
   @Post('companies/:cid/project-certificates') certificate(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.certificate(q,c,b);}
   @Get('companies/:cid/professional-quotes') professionalQuotes(@Req() q:Request,@Param('cid') c:string){return this.app.professionalQuotes(q,c);}
+  @Get('companies/:cid/professional-contracts') professionalContracts(@Req() q:Request,@Param('cid') c:string){return this.app.professionalContracts(q,c);}
   @Post('companies/:cid/professional-quotes') createProfessionalQuote(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.createProfessionalQuote(q,c,b);}
+  @Get('companies/:cid/professional-quotes/:qid/versions') quoteVersions(@Req() q:Request,@Param('cid') c:string,@Param('qid') id:string){return this.app.professionalQuoteVersions(q,c,id);}
   @Post('companies/:cid/professional-quotes/:qid/action') quoteAction(@Req() q:Request,@Param('cid') c:string,@Param('qid') id:string,@Body() b:any){return this.app.quoteAction(q,c,id,b);}
   @Get('companies/:cid/cash-overview') cashOverview(@Req() q:Request,@Param('cid') c:string,@Query('from') f:string,@Query('to') t:string){return this.app.cashOverview(q,c,f,t);}
   @Post('companies/:cid/group-company') groupCompany(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.addGroupCompany(q,c,b);}
