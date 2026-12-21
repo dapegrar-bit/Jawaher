@@ -1,5 +1,6 @@
 'use client';
 import AccountingTrace from './AccountingTrace';
+import WaemCompanion from './WaemCompanion';
 import WaemFollowups from './WaemFollowups';
 import WaemInnovations from './WaemInnovations';
 import WaemScopeCatalog from './WaemScopeCatalog';
@@ -273,5 +274,6 @@ export default function Home(){
       {company&&(['contacts','catalog','sales','purchases','financial','aging','bridge','insights','compliance','settings'] as Tab[]).includes(tab)&&<CommerceWorkspace key={company.id+':'+tab} companyId={company.id} canWrite={canWrite} tab={tab as any} isOwner={company?.role==='owner'} notify={setNotice}/>}
       <footer className="app-footer">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
       </main></div>
+      {company&&<WaemCompanion companyId={company.id} companyName={company.name} displayName={user.display_name||''} draftJournals={dashboard.draft_journals} go={go}/>}
   </div>;
 }
