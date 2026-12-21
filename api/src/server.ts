@@ -1,3 +1,5 @@
+import {americanJournal, ACCOUNTING_STAGES} from './accounting-trace';
+import {pricePreview,transitionAllowed} from './hub-calculations';
 import {quoteTotals} from './professional-quotes';
 import {sectors,chartFor,certificateAmounts,groupTotals} from './sector-core';
 import {courses} from './academy-content';
@@ -177,6 +179,27 @@ class JawaherService {
   async periods(req:Request,cid:string) {
     await this.allow(req,cid);
     return (await this.db.pool.query('SELECT id,title,starts_on,ends_on,status FROM fiscal_periods WHERE company_id=$1 ORDER BY starts_on DESC',[cid])).rows;
+  }
+  async accountingTrace(req:Request,cid:string,asOf?:string) {
+    await this.allow(req,cid);
+    const through=asOf?dateOnly(asOf):new Date().toISOString().slice(0,10);
+    // Every displayed row belongs to the authenticated tenant. All values stay decimal strings.
+    const q=await this.db.pool.query(`SELECT j.id AS entry_id,
+      to_char(j.entry_date,'YYYY-MM-DD') AS entry_date,j.memo,j.status,
+      CASE WHEN d.id IS NOT NULL THEN CASE WHEN d.kind='sale' THEN 'sales_invoice' ELSE 'purchase_invoice' END
+           WHEN p.id IS NOT NULL THEN 'payment' ELSE 'manual_or_other' END AS source_kind,
+      COALESCE(d.id,p.document_id) AS source_id, d.document_no::text AS source_number,
+      a.code,a.name,a.kind,l.debit::text,l.credit::text
+      FROM journal_entries j
+      JOIN journal_lines l ON l.entry_id=j.id AND l.company_id=j.company_id
+      JOIN accounts a ON a.id=l.account_id AND a.company_id=j.company_id
+      LEFT JOIN business_documents d ON d.journal_id=j.id AND d.company_id=j.company_id
+      LEFT JOIN document_payments p ON p.journal_id=j.id AND p.company_id=j.company_id
+      WHERE j.company_id=$1 AND j.status='posted' AND j.entry_date<=$2::date
+      ORDER BY j.entry_date DESC,j.created_at DESC,a.code LIMIT 3000`,[cid,through]);
+    const entries=americanJournal(q.rows);
+    return {asOf:through,stages:ACCOUNTING_STAGES,entries,limited:q.rows.length===3000,
+      note:'قراءة من القيود المرحلة فقط. اليومية الأمريكية عرض تبويبي وليست دفترًا مستقلاً. 3000 سطر حد أقصى؛ لا تستخدم المخرجات المحدودة للتقارير القانونية.'};
   }
   async journals(req:Request,cid:string) {
     await this.allow(req,cid);
@@ -468,6 +491,8 @@ class JawaherService {
         await c.query(`INSERT INTO professional_quote_versions(company_id,quote_id,version,technical_scope,deliverables,payment_terms,lines,net,tax,gross,created_by)
           VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11)`,[cid,qid,version,scope,deliverables,terms,JSON.stringify(v.lines),v.net,v.tax,v.gross,user.id]);
         await c.query("UPDATE professional_quotes SET current_version=$1,status='draft',updated_at=now() WHERE id=$2 AND company_id=$3",[version,qid,cid]);
+        await c.query("UPDATE waem_customer_approval_links SET status='revoked' WHERE company_id=$1 AND status='active' AND followup_id IN (SELECT id FROM waem_followups WHERE company_id=$1 AND kind='quote' AND source_id=$2)",[cid,qid]);
+        await c.query("UPDATE waem_followups SET customer_status='not_requested' WHERE company_id=$1 AND kind='quote' AND source_id=$2",[cid,qid]);
       }else if(action==='send'||action==='accept'||action==='reject'){
         const valid=action==='send'?q.status==='draft':q.status==='sent';
         ensure(valid,`لا يمكن تنفيذ ${action} من الحالة الحالية`);
@@ -486,11 +511,181 @@ class JawaherService {
       return {id:qid,action,success:true};
     });
   }
+  // Unified tracking uses underlying documents as source of truth. It never posts a journal or confirms a payment.
+  async followupSources(req:Request,cid:string){
+    await this.allow(req,cid);
+    const [quotes,contracts,documents]=await Promise.all([
+      this.db.pool.query(`SELECT id,reference,client_name,status FROM professional_quotes WHERE company_id=$1 ORDER BY created_at DESC LIMIT 200`,[cid]),
+      this.db.pool.query(`SELECT id,contract_reference AS reference,client_name,'created' AS status FROM professional_contracts WHERE company_id=$1 ORDER BY created_at DESC LIMIT 200`,[cid]),
+      this.db.pool.query(`SELECT d.id,COALESCE(d.reference,'#'||d.document_no::text) AS reference,c.name AS client_name,d.status,d.kind FROM business_documents d JOIN contacts c ON c.id=d.contact_id AND c.company_id=d.company_id WHERE d.company_id=$1 ORDER BY d.created_at DESC LIMIT 300`,[cid])]);
+    return {quotes:quotes.rows,contracts:contracts.rows,sales:documents.rows.filter(x=>x.kind==='sale'),purchases:documents.rows.filter(x=>x.kind==='purchase')};
+  }
+  async followups(req:Request,cid:string){
+    await this.allow(req,cid);
+    const items=await this.db.pool.query(`SELECT f.*,
+      CASE WHEN f.kind='quote' THEN (SELECT status FROM professional_quotes q WHERE q.id=f.source_id AND q.company_id=f.company_id)
+           WHEN f.kind='contract' THEN 'created'
+           WHEN f.kind IN ('sales_invoice','purchase_invoice') THEN (SELECT status FROM business_documents d WHERE d.id=f.source_id AND d.company_id=f.company_id)
+           ELSE 'not_connected' END AS source_status
+      FROM waem_followups f WHERE f.company_id=$1 ORDER BY f.created_at DESC LIMIT 300`,[cid]);
+    const events=await this.db.pool.query(`SELECT e.followup_id,e.event_type,e.notes,e.actor_kind,e.created_at FROM waem_followup_events e WHERE e.company_id=$1 AND e.followup_id=ANY($2::uuid[]) ORDER BY e.created_at DESC LIMIT 1500`,[cid,items.rows.map(x=>x.id)]);
+    return {items:items.rows,events:events.rows};
+  }
+  async createFollowup(req:Request,cid:string,b:any){
+    const {user}=await this.allow(req,cid,true);
+    const kind=checkKind(b?.kind,['quote','contract','sales_invoice','purchase_invoice','payment_gateway'],'نوع المتابعة');
+    const notes=typeof b?.notes==='string'?b.notes.trim():'';ensure(notes.length<=1000,'الملاحظات طويلة');
+    const maps:Record<string,{table:string;ref:string;name:string;where?:string}>={
+      quote:{table:'professional_quotes',ref:'reference',name:'client_name'},
+      contract:{table:'professional_contracts',ref:'contract_reference',name:'client_name'},
+      sales_invoice:{table:'business_documents',ref:'reference',name:'contact_id',where:"kind='sale'"},
+      purchase_invoice:{table:'business_documents',ref:'reference',name:'contact_id',where:"kind='purchase'"}
+    };
+    return this.db.transaction(async c=>{
+      let sourceId:string|null=null,reference:string,customer:string;
+      if(kind==='payment_gateway'){
+        reference=nonempty(b?.reference,'مرجع طلب الدفع',160);
+        customer=nonempty(b?.customerName,'اسم العميل',180);
+      } else {
+        sourceId=b?.sourceId;ensure(isUuid(sourceId),'اختاري مستندًا موجودًا');
+        const spec=maps[kind];const rows=await c.query(`SELECT * FROM ${spec.table} WHERE company_id=$1 AND id=$2 ${spec.where?'AND '+spec.where:''}`,[cid,sourceId]);
+        if(!rows.rowCount)throw new NotFoundException('المستند غير موجود في المنشأة');
+        const row=rows.rows[0];reference=String(row[spec.ref]||'#'+row.document_no);
+        if(kind==='sales_invoice'||kind==='purchase_invoice'){
+          const contact=await c.query('SELECT name FROM contacts WHERE id=$1 AND company_id=$2',[row.contact_id,cid]);
+          if(!contact.rowCount)throw new NotFoundException('العميل أو المورد غير موجود');customer=contact.rows[0].name;
+        } else customer=row.client_name;
+      }
+      const result=await c.query(`INSERT INTO waem_followups(company_id,kind,source_id,reference,customer_name,notes,created_by)
+        VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`,[cid,kind,sourceId,reference,customer,notes,user.id]);
+      await c.query(`INSERT INTO waem_followup_events(company_id,followup_id,event_type,notes,actor_id,actor_kind)
+        VALUES($1,$2,'tracking_created',$3,$4,'staff')`,[cid,result.rows[0].id,notes,user.id]);return result.rows[0];
+    });
+  }
+  async followupAction(req:Request,cid:string,id:string,b:any){
+    const {user,role}=await this.allow(req,cid,true);ensure(isUuid(id),'المعرف غير صالح');
+    const action=checkKind(b?.action,['under_review','approved_internally','closed','payment_awaiting','payment_reported','requires_reconciliation','note'],'الإجراء');
+    const notes=typeof b?.notes==='string'?b.notes.trim():'';ensure(notes.length<=1000,'الملاحظات طويلة');
+    if(action==='approved_internally')ensure(['owner','accounts_manager'].includes(role),'اعتماد داخلي للمدير فقط');
+    return this.db.transaction(async c=>{
+      const q=await c.query('SELECT * FROM waem_followups WHERE id=$1 AND company_id=$2 FOR UPDATE',[id,cid]);
+      if(!q.rowCount)throw new NotFoundException('المتابعة غير موجودة');
+      if(q.rows[0].document_status==='closed' && action!=='note')throw new BadRequestException('المتابعة مغلقة');
+      const states:Record<string,string>={under_review:'under_review',approved_internally:'approved_internally',closed:'closed'};
+      if(states[action])await c.query('UPDATE waem_followups SET document_status=$1,updated_at=now() WHERE id=$2 AND company_id=$3',[states[action],id,cid]);
+      if(action==='payment_awaiting'||action==='payment_reported'||action==='requires_reconciliation'){
+        const value=action==='payment_awaiting'?'awaiting_provider':action==='payment_reported'?'customer_reported':'requires_reconciliation';
+        await c.query('UPDATE waem_followups SET payment_status=$1,updated_at=now() WHERE id=$2 AND company_id=$3',[value,id,cid]);
+      }
+      await c.query(`INSERT INTO waem_followup_events(company_id,followup_id,event_type,notes,actor_id,actor_kind) VALUES($1,$2,$3,$4,$5,'staff')`,[cid,id,action,notes,user.id]);
+      return {ok:true};
+    });
+  }
+  async issueApprovalLink(req:Request,cid:string,id:string){
+    const {user,role}=await this.allow(req,cid,true);ensure(['owner','accounts_manager'].includes(role),'مدير المنشأة فقط');ensure(isUuid(id),'المتابعة غير صالحة');
+    return this.db.transaction(async c=>{
+      const f=(await c.query(`SELECT * FROM waem_followups WHERE id=$1 AND company_id=$2 FOR UPDATE`,[id,cid])).rows[0];
+      if(!f)throw new NotFoundException('المتابعة غير موجودة');
+      ensure(['quote','contract'].includes(f.kind),'موافقة العميل متاحة للعروض والعقود فقط');
+      ensure(f.customer_status!=='accepted'&&f.document_status!=='closed','لا يمكن إصدار الرابط لهذه الحالة');
+      let snapshot:any;
+      if(f.kind==='quote'){
+        const q=(await c.query(`SELECT q.status,q.reference,q.client_name,q.current_version,v.technical_scope,v.deliverables,v.payment_terms,v.gross::text
+          FROM professional_quotes q JOIN professional_quote_versions v ON v.quote_id=q.id AND v.company_id=q.company_id AND v.version=q.current_version WHERE q.id=$1 AND q.company_id=$2`,[f.source_id,cid])).rows[0];
+        ensure(q?.status==='sent','يجب إرسال عرض السعر قبل طلب موافقة العميل');
+        snapshot={reference:q.reference,clientName:q.client_name,version:q.current_version,scope:q.technical_scope,deliverables:q.deliverables,terms:q.payment_terms,gross:q.gross};
+      }else{
+        const ct=(await c.query('SELECT contract_reference,client_name,agreement_snapshot FROM professional_contracts WHERE id=$1 AND company_id=$2',[f.source_id,cid])).rows[0];
+        if(!ct)throw new NotFoundException('العقد غير موجود');
+        snapshot={reference:ct.contract_reference,clientName:ct.client_name,agreement:ct.agreement_snapshot};
+      }
+      await c.query("UPDATE waem_customer_approval_links SET status='revoked' WHERE followup_id=$1 AND company_id=$2 AND status='active'",[id,cid]);
+      const token=randomBytes(32).toString('hex');
+      await c.query(`INSERT INTO waem_customer_approval_links(company_id,followup_id,token_hash,source_snapshot,expires_at)
+        VALUES($1,$2,$3,$4::jsonb,now()+interval '7 days')`,[cid,id,createHash('sha256').update(token).digest('hex'),JSON.stringify(snapshot)]);
+      await c.query("UPDATE waem_followups SET customer_status='awaiting',updated_at=now() WHERE id=$1 AND company_id=$2",[id,cid]);
+      await c.query(`INSERT INTO waem_followup_events(company_id,followup_id,event_type,actor_id,actor_kind) VALUES($1,$2,'customer_link_issued',$3,'staff')`,[cid,id,user.id]);
+      return {token,expiresInDays:7};
+    });
+  }
+  async publicApproval(token:string){
+    ensure(/^[0-9a-f]{64}$/.test(token),'رابط غير صالح');
+    const digest=createHash('sha256').update(token).digest('hex');
+    const q=await this.db.pool.query(`SELECT l.status,l.expires_at,l.source_snapshot,f.kind,f.customer_status
+      FROM waem_customer_approval_links l JOIN waem_followups f ON f.id=l.followup_id AND f.company_id=l.company_id WHERE l.token_hash=$1`,[digest]);
+    if(!q.rowCount)throw new NotFoundException('رابط غير موجود');
+    const a=q.rows[0];return {active:a.status==='active' && new Date(a.expires_at)>new Date(),kind:a.kind,snapshot:a.source_snapshot,customerStatus:a.customer_status,expiresAt:a.expires_at};
+  }
+  async decidePublicApproval(token:string,b:any){
+    ensure(/^[0-9a-f]{64}$/.test(token),'رابط غير صالح');
+    const decision=checkKind(b?.decision,['accept','reject'],'قرار العميل');
+    const digest=createHash('sha256').update(token).digest('hex');
+    return this.db.transaction(async c=>{
+      const q=await c.query(`SELECT l.*,f.customer_status,f.document_status FROM waem_customer_approval_links l JOIN waem_followups f ON f.id=l.followup_id AND f.company_id=l.company_id WHERE l.token_hash=$1 FOR UPDATE OF l,f`,[digest]);
+      if(!q.rowCount)throw new NotFoundException('رابط غير موجود');
+      const l=q.rows[0];ensure(l.status==='active'&&new Date(l.expires_at)>new Date(),'الرابط منتهي أو سبق استخدامه');
+      const source=await c.query('SELECT kind,source_id FROM waem_followups WHERE id=$1 AND company_id=$2',[l.followup_id,l.company_id]);
+      if(source.rows[0]?.kind==='quote'){
+        const current=(await c.query('SELECT current_version,status FROM professional_quotes WHERE id=$1 AND company_id=$2',[source.rows[0].source_id,l.company_id])).rows[0];
+        ensure(current && current.status==='sent' && current.current_version===Number(l.source_snapshot.version),'تم تغيير العرض أو حالته؛ اطلبي رابطًا جديدًا');
+      }
+      ensure(l.document_status!=='closed'&&l.customer_status==='awaiting','لا يمكن اتخاذ قرار لهذه الحالة');
+      await c.query("UPDATE waem_customer_approval_links SET status='used',decided_at=now() WHERE id=$1",[l.id]);
+      await c.query('UPDATE waem_followups SET customer_status=$1,updated_at=now() WHERE id=$2 AND company_id=$3',[decision==='accept'?'accepted':'rejected',l.followup_id,l.company_id]);
+      await c.query(`INSERT INTO waem_followup_events(company_id,followup_id,event_type,actor_kind) VALUES($1,$2,$3,'link_holder')`,[l.company_id,l.followup_id,decision==='accept'?'customer_link_accepted':'customer_link_rejected']);
+      return {ok:true,decision};
+    });
+  }
   async cashOverview(req:Request,cid:string,from:string,to:string){await this.allow(req,cid);from=dateOnly(from);to=dateOnly(to);ensure(from<=to,'الفترة غير صالحة');const r=await this.db.pool.query(`SELECT j.id,j.entry_date::text AS entry_date,j.memo,SUM(l.debit-l.credit)::text AS net FROM journal_entries j JOIN journal_lines l ON l.entry_id=j.id AND l.company_id=j.company_id JOIN accounts a ON a.id=l.account_id AND a.company_id=j.company_id WHERE j.company_id=$1 AND j.status='posted' AND j.entry_date<=$2 AND a.code IN ('1100','1200') GROUP BY j.id ORDER BY j.entry_date,j.id`,[cid,to]);let opening=0n,inflow=0n,outflow=0n;const rows=[];for(const row of r.rows){const v=String(row.net);const n=v.startsWith('-')?-parseHalalas(v.slice(1)):parseHalalas(v);if(row.entry_date<from)opening+=n;else{if(n>0n)inflow+=n;else outflow-=n;rows.push(row);}}return {from,to,opening:amount(opening),inflow:amount(inflow),outflow:amount(outflow),closing:amount(opening+inflow-outflow),rows};}
   async addGroupCompany(req:Request,cid:string,b:any){const {user,role}=await this.allow(req,cid,true);ensure(role==='owner','للمالك فقط');const name=nonempty(b.name,'اسم الشركة');return this.db.transaction(async c=>{const r=await c.query('INSERT INTO companies(tenant_id,name) SELECT tenant_id,$2 FROM companies WHERE id=$1 RETURNING id,name',[cid,name]);const id=r.rows[0].id;await c.query("INSERT INTO memberships(company_id,user_id,role) VALUES($1,$2,'owner')",[id,user.id]);const y=new Date().getUTCFullYear();await c.query('INSERT INTO fiscal_periods(company_id,title,starts_on,ends_on) VALUES($1,$2,$3,$4)',[id,`السنة المالية ${y}`,`${y}-01-01`,`${y}-12-31`]);for(const [code,n,k] of CHART)await c.query('INSERT INTO accounts(company_id,code,name,kind) VALUES($1,$2,$3,$4)',[id,code,n,k]);await c.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'group.company.created',$3)",[cid,user.id,id]);return r.rows[0];});}
   async groupReport(req:Request,cid:string,b:any){const {user}=await this.allow(req,cid);const date=dateOnly(b.asOf),from=dateOnly(b.from);ensure(from<=date,'الفترة غير صالحة');ensure(Array.isArray(b.companyIds)&&b.companyIds.length<=50&&b.companyIds.every(isUuid),'الشركات غير صالحة');const ids=[...new Set<string>([cid,...b.companyIds])];const allowed=await this.db.pool.query('SELECT c.id,c.name FROM companies c JOIN memberships m ON m.company_id=c.id AND m.user_id=$2 WHERE c.tenant_id=(SELECT tenant_id FROM companies WHERE id=$1) AND c.id=ANY($3::uuid[])',[cid,user.id,ids]);ensure(allowed.rows.length===ids.length,'الشركات خارج المجموعة أو غير مصرح بها');ensure(Array.isArray(b.adjustments)&&b.adjustments.length<=200,'التسويات غير صالحة');const adjustments=b.adjustments.map((a:any)=>({kind:checkKind(a.kind,ACCOUNT_KINDS,'نوع الحساب'),memo:nonempty(a.memo,'وصف التسوية',300),debit:amount(moneyInput(a.debit,'مدين')),credit:amount(moneyInput(a.credit,'دائن'))}));if(adjustments.length){try{validateBalancedLines(adjustments.map((a:any)=>({...a,accountId:'group'})));}catch(e){throw new BadRequestException((e as Error).message);}}
     const q=await this.db.pool.query(`SELECT a.company_id,CASE WHEN a.kind IN ('income','expense') AND j.entry_date<$3 THEN 'equity' ELSE a.kind END AS kind,SUM(l.debit)::text debit,SUM(l.credit)::text credit FROM accounts a JOIN journal_lines l ON l.account_id=a.id AND l.company_id=a.company_id JOIN journal_entries j ON j.id=l.entry_id AND j.company_id=a.company_id JOIN memberships m ON m.company_id=a.company_id AND m.user_id=$4 WHERE a.company_id=ANY($1::uuid[]) AND j.status='posted' AND j.entry_date<=$2 GROUP BY a.company_id,CASE WHEN a.kind IN ('income','expense') AND j.entry_date<$3 THEN 'equity' ELSE a.kind END`,[ids,date,from,user.id]);const rows=q.rows;const fmt=(v:Record<string,bigint>)=>({...Object.fromEntries(Object.entries(v).map(([k,n])=>[k,amount(n)])),profit:amount(v.income-v.expense),balanced:v.asset===v.liability+v.equity+v.income-v.expense});return {asOf:date,from,companies:allowed.rows.map(a=>({...a,totals:fmt(groupTotals(rows.filter(r=>r.company_id===a.id)))})),combined:fmt(groupTotals(rows)),adjustments,consolidated:fmt(groupTotals([...rows,...adjustments]))};}
 
+  // WAEM Financial Hub is a product/billing catalog. It does not post accounting entries.
+  async hubCatalog(req:Request,cid:string){
+    await this.allow(req,cid);
+    const [p,plans,subs]=await Promise.all([
+      this.db.pool.query('SELECT id,code,name,description,status FROM waem_hub_products WHERE company_id=$1 ORDER BY created_at DESC',[cid]),
+      this.db.pool.query('SELECT p.id,p.product_id,p.code,p.name,p.interval,p.price::text,p.currency,p.version,p.active FROM waem_hub_plans p WHERE p.company_id=$1 ORDER BY p.created_at DESC',[cid]),
+      this.db.pool.query('SELECT s.id,s.plan_id,s.customer_name,s.status,s.agreed_price::text,s.currency,s.created_at FROM waem_hub_subscriptions s WHERE s.company_id=$1 ORDER BY s.created_at DESC',[cid])]);
+    return {products:p.rows,plans:plans.rows,subscriptions:subs.rows,mode:'catalog_only_no_live_payment_or_tax_clearance'};
+  }
+  async hubCreateProduct(req:Request,cid:string,b:any){
+    const {user,role}=await this.allow(req,cid,true);ensure(role==='owner'||role==='accounts_manager','صلاحية الإدارة المالية مطلوبة');
+    const code=nonempty(b?.code,'رمز المنتج',50);ensure(/^[A-Za-z0-9_-]+$/.test(code),'رمز المنتج غير صالح');
+    const name=nonempty(b?.name,'اسم المنتج',180);const description=typeof b?.description==='string'?b.description.slice(0,1000):'';
+    const r=await this.db.pool.query('INSERT INTO waem_hub_products(company_id,code,name,description,created_by) VALUES ($1,$2,$3,$4,$5) RETURNING id,code,name,description,status',[cid,code,name,description,user.id]);return r.rows[0];
+  }
+  async hubCreatePlan(req:Request,cid:string,b:any){
+    const {role}=await this.allow(req,cid,true);ensure(['owner','accounts_manager'].includes(role),'صلاحية الإدارة المالية مطلوبة');
+    ensure(isUuid(b?.productId),'المنتج غير صالح');const code=nonempty(b?.code,'رمز الباقة',50),name=nonempty(b?.name,'اسم الباقة',180);
+    const interval=checkKind(b?.interval,['monthly','yearly'],'المدة');const preview=pricePreview(b?.price,1,0);
+    return this.db.transaction(async c=>{
+      const product=await c.query('SELECT id FROM waem_hub_products WHERE company_id=$1 AND id=$2 AND status=$3',[cid,b.productId,'active']);
+      ensure(product.rowCount,'المنتج غير متاح لهذه المنشأة');
+      const r=await c.query('INSERT INTO waem_hub_plans(company_id,product_id,code,name,interval,price) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code,name,interval,price::text',[cid,b.productId,code,name,interval,preview.net]);return r.rows[0];
+    });
+  }
+  async hubSubscribe(req:Request,cid:string,b:any){
+    const {user,role}=await this.allow(req,cid,true);ensure(['owner','accounts_manager'].includes(role),'صلاحية الإدارة المالية مطلوبة');
+    ensure(isUuid(b?.planId),'الباقة غير صالحة');const customer=nonempty(b?.customerName,'اسم العميل',180);
+    return this.db.transaction(async c=>{
+      const plan=await c.query('SELECT id,price::text,currency FROM waem_hub_plans WHERE company_id=$1 AND id=$2 AND active=true',[cid,b.planId]);ensure(plan.rowCount,'الباقة غير متاحة لهذه المنشأة');
+      const r=await c.query('INSERT INTO waem_hub_subscriptions(company_id,plan_id,customer_name,agreed_price,currency,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,customer_name,status,agreed_price::text',[cid,b.planId,customer,plan.rows[0].price,plan.rows[0].currency,user.id]);
+      await c.query('INSERT INTO waem_hub_events(company_id,subscription_id,event,actor_id) VALUES($1,$2,$3,$4)',[cid,r.rows[0].id,'created',user.id]);
+      return r.rows[0];
+    });
+  }
+  async hubChangeSubscription(req:Request,cid:string,sid:string,b:any){
+    const {user,role}=await this.allow(req,cid,true);ensure(['owner','accounts_manager'].includes(role),'صلاحية الإدارة المالية مطلوبة');
+    ensure(isUuid(sid),'الاشتراك غير صالح');const next=checkKind(b?.status,['trial','paused','cancelled'],'حالة الاشتراك');
+    // Activation requires a verified payment/approved trial workflow, not a manual button.
+    return this.db.transaction(async c=>{
+      const found=await c.query('SELECT status FROM waem_hub_subscriptions WHERE company_id=$1 AND id=$2 FOR UPDATE',[cid,sid]);ensure(found.rowCount,'الاشتراك غير موجود');ensure(transitionAllowed(found.rows[0].status,next),'الانتقال بين حالات الاشتراك غير مسموح');
+      const r=await c.query('UPDATE waem_hub_subscriptions SET status=$3 WHERE company_id=$1 AND id=$2 RETURNING id,status',[cid,sid,next]);
+      await c.query('INSERT INTO waem_hub_events(company_id,subscription_id,event,payload,actor_id) VALUES($1,$2,$3,$4,$5)',[cid,sid,'status_changed',JSON.stringify({from:found.rows[0].status,to:next}),user.id]);return r.rows[0];
+    });
+  }
   async checkHealth(){
     try {
       await this.db.pool.query('SELECT id, company_id, author_id, kind, body, closed, created_at FROM team_board LIMIT 0');
@@ -534,6 +729,18 @@ class JawaherController {
   @Get('companies/:cid/projects') projects(@Req() q:Request,@Param('cid') c:string){return this.app.sectorProjects(q,c);}
   @Post('companies/:cid/projects') createProject(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.sectorProjects(q,c,b);}
   @Post('companies/:cid/project-certificates') certificate(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.certificate(q,c,b);}
+  @Get('companies/:cid/waem-hub') hub(@Req() q:Request,@Param('cid') c:string){return this.app.hubCatalog(q,c);}
+  @Post('companies/:cid/waem-hub/products') hubProduct(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.hubCreateProduct(q,c,b);}
+  @Post('companies/:cid/waem-hub/plans') hubPlan(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.hubCreatePlan(q,c,b);}
+  @Post('companies/:cid/waem-hub/subscriptions') hubSub(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.hubSubscribe(q,c,b);}
+  @Post('companies/:cid/waem-hub/subscriptions/:sid/status') hubSubStatus(@Req() q:Request,@Param('cid') c:string,@Param('sid') sid:string,@Body() b:any){return this.app.hubChangeSubscription(q,c,sid,b);}
+  @Get('companies/:cid/waem-followups/sources') followupSources(@Req() q:Request,@Param('cid') c:string){return this.app.followupSources(q,c);}
+  @Get('companies/:cid/waem-followups') followups(@Req() q:Request,@Param('cid') c:string){return this.app.followups(q,c);}
+  @Post('companies/:cid/waem-followups') createFollowup(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.createFollowup(q,c,b);}
+  @Post('companies/:cid/waem-followups/:id/action') followupAction(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string,@Body() b:any){return this.app.followupAction(q,c,id,b);}
+  @Post('companies/:cid/waem-followups/:id/customer-link') customerLink(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string){return this.app.issueApprovalLink(q,c,id);}
+  @Get('public/waem-approval/:token') publicApproval(@Param('token') t:string){return this.app.publicApproval(t);}
+  @Post('public/waem-approval/:token') async decideApproval(@Req() q:Request,@Param('token') t:string,@Body() b:any){await this.limiter.check(q,'public_approval',t.slice(0,16));return this.app.decidePublicApproval(t,b);}
   @Get('companies/:cid/professional-quotes') professionalQuotes(@Req() q:Request,@Param('cid') c:string){return this.app.professionalQuotes(q,c);}
   @Get('companies/:cid/professional-contracts') professionalContracts(@Req() q:Request,@Param('cid') c:string){return this.app.professionalContracts(q,c);}
   @Post('companies/:cid/professional-quotes') createProfessionalQuote(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.app.createProfessionalQuote(q,c,b);}
@@ -549,6 +756,7 @@ class JawaherController {
   @Get('companies/:cid/accounts') accounts(@Req() req:Request,@Param('cid') c:string){return this.app.accounts(req,c);}
   @Post('companies/:cid/accounts') createAccount(@Req() req:Request,@Param('cid') c:string,@Body() body:any){return this.app.createAccount(req,c,body);}
   @Get('companies/:cid/periods') periods(@Req() req:Request,@Param('cid') c:string){return this.app.periods(req,c);}
+  @Get('companies/:cid/accounting-trace') accountingTrace(@Req() q:Request,@Param('cid') c:string,@Query('asOf') a?:string){return this.app.accountingTrace(q,c,a);}
   @Get('companies/:cid/journals') journals(@Req() req:Request,@Param('cid') c:string){return this.app.journals(req,c);}
   @Post('companies/:cid/journals') createJournal(@Req() req:Request,@Param('cid') c:string,@Body() body:any){return this.app.createJournal(req,c,body);}
   @Get('companies/:cid/journals/:jid') journal(@Req() req:Request,@Param('cid') c:string,@Param('jid') j:string){return this.app.journalDetail(req,c,j);}

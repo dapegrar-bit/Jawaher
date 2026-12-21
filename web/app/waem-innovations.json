@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "name": "وائم إنصاف",
+    "english": "Fair Subscription Engine",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 2,
+    "name": "وائم استشراف",
+    "english": "Subscription Digital Twin",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 3,
+    "name": "وائم بصمة",
+    "english": "Invoice DNA",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 4,
+    "name": "وائم بصيرة",
+    "english": "Self-Explaining Invoice",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 5,
+    "name": "وائم رقيب",
+    "english": "Invoice Guardian",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 6,
+    "name": "وائم ذاكرة",
+    "english": "Billing Time Machine",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 7,
+    "name": "وائم أثر",
+    "english": "Value-Based Subscription",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 8,
+    "name": "وائم حصانة",
+    "english": "Billing Risk Intelligence",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 9,
+    "name": "وائم مرونة",
+    "english": "Crisis-Adaptive Subscription",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 10,
+    "name": "وائم جواز",
+    "english": "Subscription Passport",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 11,
+    "name": "وائم وفاق",
+    "english": "Digital Invoice Resolution",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 12,
+    "name": "وائم برهان",
+    "english": "Proof of Non-Billing",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 13,
+    "name": "وائم مختبر",
+    "english": "Billing Stress Lab",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 14,
+    "name": "وائم وثاق",
+    "english": "Financial Consent Fingerprint",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 15,
+    "name": "وائم عهد",
+    "english": "Contract-to-Billing Intelligence",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 16,
+    "name": "وائم أمان",
+    "english": "Safe Exit Certificate",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 17,
+    "name": "وائم نبض",
+    "english": "Subscription Health Score",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 18,
+    "name": "وائم درع",
+    "english": "Financial Firewall",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 19,
+    "name": "وائم أفق",
+    "english": "Predictive Billing Forecast",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 20,
+    "name": "وائم توازن",
+    "english": "Smart Billing Budget",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 21,
+    "name": "وائم كشف",
+    "english": "Hidden Charges Detector",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 22,
+    "name": "وائم صدى",
+    "english": "Invoice Comparison Intelligence",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 23,
+    "name": "وائم فرصة",
+    "english": "Financial Saving Discovery",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 24,
+    "name": "وائم نبراس",
+    "english": "AI Billing Advisor",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 25,
+    "name": "وائم ثقة",
+    "english": "Financial Transparency Ledger",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 26,
+    "name": "وائم ميثاق",
+    "english": "Digital Financial Rights Engine",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 27,
+    "name": "وائم يقين",
+    "english": "Pre-Bill Preview",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 28,
+    "name": "وائم بوصلة",
+    "english": "Pricing Decision Simulator",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 29,
+    "name": "وائم ترابط",
+    "english": "Cross-Product Subscription Intelligence",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 30,
+    "name": "وائم نبض الدفع",
+    "english": "Payment Intelligence Router",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 31,
+    "name": "وائم استمرارية",
+    "english": "Payment Continuity Engine",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 32,
+    "name": "وائم ممر",
+    "english": "Universal Subscription Passport",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 33,
+    "name": "وائم نبّه",
+    "english": "Financial Early Warning",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 34,
+    "name": "وائم ميزان التسعير",
+    "english": "Pricing Consistency Guardian",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 35,
+    "name": "وائم استحقاق",
+    "english": "Smart Entitlement Reconciliation",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 36,
+    "name": "وائم خريطة",
+    "english": "Revenue DNA Map",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 37,
+    "name": "وائم وعد",
+    "english": "Billing Promise Engine",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 38,
+    "name": "وائم يقظة",
+    "english": "Regulatory Change Impact Simulator",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 39,
+    "name": "وائم توأم الإيرادات",
+    "english": "Revenue Digital Twin",
+    "status": "مقترح غير منفذ"
+  },
+  {
+    "id": 40,
+    "name": "وائم اتزان",
+    "english": "Financial Event Consistency Engine",
+    "status": "مقترح غير منفذ"
+  }
+]
