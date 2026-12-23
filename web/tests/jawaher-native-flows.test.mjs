@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const page=read('app/page.tsx');
+const native=read('app/JawaherFinancialFlows.tsx');
+const data=JSON.parse(read('app/jawaher-financial-cases.json'));
+test('29 imported cases and 8 groups remain intact',()=>{assert.equal(data.cases.length,29);assert.equal(data.groups.length,8);assert.equal(new Set(data.cases.map(c=>c.id)).size,29);for(const c of data.cases)assert.ok(data.groups.some(g=>g[0]===c.group))});
+test('native routes replace the nested iframe',()=>{assert.ok(page.includes("tab.startsWith('jf-')"));assert.ok(page.includes('<JawaherFinancialFlows'));assert.ok(!page.includes('<iframe title="المخططات التوضيحية التفاعلية لنظام وائم"'))});
+test('sidebar has six pages and eight category pages',()=>{for(const v of ['jf-overview','jf-cycles','jf-map','jf-registry','jf-review','jf-lab','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing'])assert.ok(page.includes("'"+v+"'"),v)});
+test('no second login and existing identity is passed in',()=>{assert.ok(page.includes('companyName={company.name}'));assert.ok(page.includes('userName={user?.display_name'));assert.ok(!native.includes('login('));assert.ok(!native.includes('localStorage'))});
+test('diagram and calculation are informational only',()=>{assert.ok(native.includes('لا ينشئ أو يعتمد قيودًا'));assert.ok(native.includes('jf-animated-path'));assert.ok(native.includes('Number.isFinite(n)'))});
