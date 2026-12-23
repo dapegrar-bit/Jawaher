@@ -260,3 +260,12 @@ button:disabled,input:disabled,select:disabled,textarea:disabled {opacity:.5;cur
 @keyframes waem-hover{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(-9px,-9px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.waem-bot-character{animation:none}}@media print{.waem-bot,.waem-bot-restore{display:none!important}}@media(max-width:600px){.waem-bot{inset-inline-end:10px;bottom:10px}.waem-bot-character{transform:scale(.82);transform-origin:bottom right}.waem-bot-panel{width:min(335px,calc(100vw - 20px))}}
 .waem-bot-preview{position:relative;max-width:260px;min-width:190px;background:white;border:1px solid #cde6df;color:#155147;box-shadow:0 8px 28px #113b4936;border-radius:15px 15px 4px 15px;padding:11px 13px;text-align:right;font:inherit;cursor:pointer;animation:waem-preview-show .35s ease both}.waem-bot-preview b,.waem-bot-preview span{display:block}.waem-bot-preview b{font-size:12px}.waem-bot-preview span{font-size:10px;line-height:1.8;color:#4e6e73;margin-top:5px}.waem-bot-preview:focus-visible{outline:3px solid #d5a65d;outline-offset:3px}@keyframes waem-preview-show{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.waem-bot-preview{animation:none}}
+
+
+/* WAEM explanatory diagrams — inherits current platform colors and typography */
+.waem-diagrams-workspace{padding:10px;border:1px solid var(--glass-line,#dbe8e2);background:var(--glass,#ffffff);border-radius:20px;box-shadow:0 10px 32px #18253b0b;overflow:hidden}
+.waem-diagrams-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px 20px;flex-wrap:wrap;color:var(--crystal-ink,#183b39);font-family:Tahoma,Arial,sans-serif}
+.waem-diagrams-header strong{font-size:18px}.waem-diagrams-header p{font-size:12px;line-height:1.9;color:#647186;max-width:770px;margin:8px 0 0}
+.waem-diagrams-header a{padding:11px 16px;background:var(--hero1,#143d35);border:1px solid var(--glass-line,#dbe8e2);border-radius:12px;color:white;text-decoration:none;font-size:12px;white-space:nowrap}
+.waem-diagrams-header a:focus-visible{outline:3px solid var(--accent,#987035);outline-offset:3px}
+@media(max-width:700px){.waem-diagrams-workspace{padding:4px}.waem-diagrams-header{padding:12px}.waem-diagrams-workspace iframe{min-height:780px!important}}

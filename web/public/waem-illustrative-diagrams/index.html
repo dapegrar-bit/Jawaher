@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وائم | المخططات التوضيحية ومركز المعالجات المالية</title>
+<style>
+:root{--bg:#f7faf8;--surface:#ffffff;--border:#dbe8e2;--ink:#183b39;--muted:#607771;--nav:#143d35;--nav2:#1b5045;--accent:#247c69;--light:#e4f4ee;--amber:#987035;--shadow:0 2px 5px #21374008}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.65}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #87c6bd;outline-offset:2px}button:disabled{cursor:not-allowed;opacity:.45}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}small{font-size:12px}.muted{color:var(--muted)}.mono{font-family:Arial,sans-serif;direction:ltr;unicode-bidi:isolate;letter-spacing:.25px}.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#a6b9bc;position:sticky;top:0;height:100vh;padding:24px 14px 16px;display:flex;flex-direction:column;gap:26px;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:0 10px}.mark{background:#c5eadc;border-radius:12px;color:#15393b;width:43px;height:43px;display:grid;place-items:center;flex:none}.mark svg{width:28px;height:28px}.brand-name{font:700 25px/1.02 Arial,sans-serif;letter-spacing:1.7px;color:#fff;direction:ltr;text-align:right}.brand-sub{font-size:11px;margin-top:5px;color:#b7cccc}.sidebar hr{border:0;border-top:1px solid #32484d;margin:0 9px}.nav-group{display:grid;gap:4px}.nav-heading{font-size:11px;color:#819da0;margin:0 11px 7px}.nav-btn{display:flex;align-items:center;gap:10px;padding:11px 11px;border-radius:7px;color:#b5c5c8;border:0;background:transparent;text-align:right;width:100%;font-size:13px;white-space:nowrap}.nav-btn svg{width:18px;height:18px;flex:none;stroke-width:1.6}.nav-btn:hover{background:#25434a;color:#fff}.nav-btn.active{background:#24464b;color:#fff;box-shadow:inset -3px 0 #8bd8bb}.nav-btn .count{margin-inline-start:auto;font-size:10px;color:#a4c5c3}.foot{margin-top:auto;border-top:1px solid #32484d;padding:17px 10px 0;font-size:11px}.foot strong{display:block;color:#e3eeee;font-size:13px}.foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8bd8bb;margin-left:5px}.main-shell{min-width:0}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 28px;position:sticky;top:0;z-index:20}.crumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;flex:1;white-space:nowrap;overflow:hidden}.crumb svg{width:14px;height:14px;flex:none;color:#95a3a9}.crumb b{color:var(--ink);overflow:hidden;text-overflow:ellipsis}.top-actions{display:flex;align-items:center;gap:12px}.searchbox{position:relative;width:265px;max-width:36vw}.searchbox input{border:1px solid var(--border);background:#f8fafb;border-radius:7px;padding:9px 36px 9px 10px;width:100%;color:var(--ink);font-size:12px}.searchbox #searchicon svg{position:absolute;right:11px;top:12px;width:16px;height:16px;color:var(--muted)}.search-popup{position:absolute;top:45px;right:0;background:white;border:1px solid var(--border);border-radius:9px;width:400px;max-width:90vw;box-shadow:0 8px 30px #15313626;display:none;padding:7px;z-index:80}.search-popup.open{display:block}.result{display:block;width:100%;background:none;border:0;text-align:right;padding:10px;border-radius:5px}.result:hover{background:var(--light)}.identity{border-inline-start:1px solid var(--border);padding-inline-start:14px;display:flex;align-items:center;gap:9px;white-space:nowrap}.avatar{width:34px;height:34px;border-radius:50%;background:#e8eee9;display:grid;place-items:center;font:bold 12px Arial;color:#31554f}.identity small{display:block;font-size:10px;color:var(--muted)}.identity strong{font-size:12px}.mobile-toggle{display:none}.content{padding:24px 28px 36px;max-width:1640px;margin:auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:21px}.eyebrow{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-bottom:5px}.eyebrow .flag{font-family:Arial;font-size:11px;color:#566b72;background:#e9eef0;border-radius:4px;padding:1px 6px;direction:ltr}.page-head h1{font-size:27px;line-height:1.35;letter-spacing:-.6px;margin-bottom:4px}.subtitle{font-size:12px;color:var(--muted)}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:1px solid #d6dfe3;border-radius:6px;font-weight:600;font-size:12px;color:var(--ink);padding:9px 13px;white-space:nowrap}.btn svg{width:16px;height:16px}.btn:hover{border-color:#3a8a7d;background:#f4faf8}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:#09584f}.btn.minor{border:none;background:transparent;color:var(--accent);padding:6px;font-weight:600}.btn.small{padding:7px 9px;font-size:11px}.status{display:inline-flex;align-items:center;gap:5px;border-radius:5px;font-size:11px;padding:3px 7px;background:#edf1f3;color:#61717b;white-space:nowrap}.status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.status.ready{background:#dff3eb;color:#16724e}.status.draft{background:#fdf0db;color:#8c5e1c}.status.policy{background:#fcebdc;color:#9a551c}.status.none{background:#e9eef3;color:#52667a}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}.kpi{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow);border-radius:9px;padding:14px 15px;min-width:0;position:relative;overflow:hidden}.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;color:#586c77}.kpi-icon{width:31px;height:31px;border-radius:8px;display:grid;place-items:center;background:#eff5f4;color:#377f73}.kpi-icon svg{width:17px;height:17px}.kpi-value{font:700 32px/1.25 Arial,sans-serif;margin:6px 0 2px;display:flex;align-items:baseline;gap:7px;font-variant-numeric:tabular-nums}.kpi-value small{font-family:Tahoma,Arial;font-size:11px;font-weight:400;color:var(--muted)}.kpi-foot{font-size:11px;color:var(--muted)}.card{background:#fff;border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}.card-head h2{font-size:15px}.card-head p{font-size:11px;color:var(--muted);margin-top:2px}.card-body{padding:17px 18px}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(250px,1fr);gap:16px;margin-bottom:16px}.route-tabs{display:flex;gap:6px;padding:0 0 16px;flex-wrap:wrap}.tab{background:#f5f7f8;border:1px solid transparent;color:#60737c;padding:7px 11px;border-radius:5px;font-size:12px}.tab.active{background:#e2f2ed;border-color:#b8dfd3;color:#135d51;font-weight:bold}.route{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;position:relative}.route-step{position:relative;min-width:0;background:#f8fafb;border:1px solid #dee5e8;border-radius:7px;padding:12px 10px 11px;text-align:right;min-height:132px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:6px}.route-step:hover{background:#e9f5f0;border-color:#5caa98}.route-step:not(:last-child):after{content:'‹';position:absolute;left:-10px;top:47%;font:bold 18px Arial;color:#778b8c;z-index:2}.step-icon{display:grid;place-items:center;width:30px;height:30px;background:#e5f1ed;color:#196c5e;border-radius:7px}.step-icon svg{width:17px;height:17px}.route-step strong{font-size:12px;line-height:1.5}.route-step small{color:var(--muted);font-size:10px;line-height:1.5}.route-step .status{font-size:9px;padding:2px 4px;margin-top:auto}.route-note{background:#f4f8f7;border-radius:6px;padding:10px 12px;display:flex;align-items:center;gap:9px;margin-top:14px;font-size:11px;color:#546d69}.route-note svg{width:17px;height:17px;flex:none}.bar-list{display:grid;gap:11px}.bar-item{display:grid;grid-template-columns:1fr 22px;align-items:center;gap:2px 10px;padding:0;border:none;background:none;text-align:right;width:100%;color:var(--ink)}.bar-item span{font-size:11px;line-height:1.3}.bar-item b{font:700 12px Arial;text-align:left;color:#516269}.bar-track{height:5px;background:#e9eef0;border-radius:10px;grid-column:1/-1;overflow:hidden}.bar-track i{height:100%;display:block;background:#74a99e;border-radius:10px}.bar-item:hover .bar-track i{background:var(--accent)}.table-wrap{overflow:auto}.register{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}.register th{font-size:11px;color:#657681;background:#f7f9fa;font-weight:400;padding:10px 16px;border-bottom:1px solid var(--border)}.register td{font-size:12px;padding:11px 16px;border-bottom:1px solid #ecf0f2}.register tr:last-child td{border-bottom:0}.register tbody tr:hover{background:#f4faf8;cursor:pointer}.register strong{font-size:12px}.case-code{font:bold 11px Arial;color:#6c8087;letter-spacing:.35px;direction:ltr;display:inline-block}.rowlink{background:transparent;border:0;color:var(--accent);font-weight:bold;font-size:12px}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 17px;border-bottom:1px solid var(--border)}.filters input,.filters select{background:#f8fafb;border:1px solid #dce3e7;border-radius:6px;padding:8px 11px;color:var(--ink);font-size:12px}.filters input{min-width:220px;flex:1}.filters select{max-width:240px}.table-footer{padding:11px 17px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.detail-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:16px;align-items:start}.detail-grid>div{display:grid;gap:15px;min-width:0}.case-overview{background:#fff;border:1px solid var(--border);border-radius:8px;padding:15px 18px;margin-bottom:15px;display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.case-overview h3{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:400}.case-overview p{font-size:13px}.stage-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:14px 15px;border-bottom:1px solid var(--border)}.stage{background:transparent;border:1px solid transparent;border-radius:6px;color:var(--muted);font-size:11px;min-width:0;padding:8px 2px;display:grid;justify-items:center;gap:5px;line-height:1.4}.stage span{width:26px;height:26px;border-radius:50%;background:#edf2f3;display:grid;place-items:center;color:#65817f;font:700 11px Arial}.stage.active{background:#eaf5f0;color:#25695d;border-color:#b8dece;font-weight:bold}.stage.active span{background:#176e5e;color:white}.stage:hover{background:#f2f7f6}.stage-panel{padding:15px 18px}.stage-panel h3{font-size:14px;margin-bottom:7px}.stage-panel p{font-size:13px;color:#53666d;white-space:pre-line}.journal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.journal-meta{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;background:#f6f8fa;color:#5f737a;font-size:11px}.journal{width:100%;border-collapse:collapse;text-align:right}.journal th,.journal td{padding:11px 14px;border-bottom:1px solid #ebeff1;font-size:12px}.journal th{background:#f9fafb;color:var(--muted);font-weight:400}.journal th:nth-child(n+2),.journal td:nth-child(n+2){text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;font-family:Arial,Tahoma}.journal tfoot td{font-weight:bold;background:#f4f8f6}.account-sub{font-size:10px;color:#84929a}.balance-line{padding:10px 16px;display:flex;align-items:center;gap:7px;font-size:11px;color:#197347;background:#eaf6ef}.balance-line.warn{color:#955d13;background:#fff3dc}.balance-line svg{height:15px;width:15px}.no-entry{padding:23px;background:#f4f7f8;color:#526a73;line-height:1.8}.no-entry strong{color:var(--ink);display:block;margin-bottom:4px}.panel-list{display:grid;gap:13px}.info-row{border-bottom:1px solid var(--border);padding-bottom:13px}.info-row:last-child{border:0;padding:0}.info-row small{display:block;color:var(--muted);margin-bottom:3px;font-size:11px}.info-row p{font-size:12px}.check-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;cursor:pointer;padding:9px 0;border-bottom:1px solid #edf1f2}.check-row input{accent-color:var(--accent);margin-top:4px;width:15px;height:15px;flex:none}.progress-wrap{height:6px;border-radius:8px;background:#e7ecee;overflow:hidden;margin:9px 0}.progress-wrap span{height:100%;display:block;background:var(--accent);transition:width .2s}.note-label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px}.note-area{width:100%;min-height:80px;resize:vertical;border:1px solid #dce5e8;padding:9px;border-radius:6px;font-size:12px;background:#fafcfc;color:var(--ink)}.small-note{font-size:11px;color:var(--muted);margin-top:8px}.review-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.ledger-pairs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.ledger-account{border:1px solid #dce4e7;border-radius:6px;overflow:hidden}.ledger-account strong{display:block;background:#f4f7f8;padding:7px;font-size:11px;text-align:center}.ledger-row{display:grid;grid-template-columns:1fr 1fr;text-align:center;direction:ltr;font-size:12px}.ledger-row span{padding:8px;border:1px solid #e8edef;direction:rtl}.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}.review-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}.review-summary .card{padding:17px}.review-summary strong{display:block;font:700 29px Arial;margin:5px 0}.cycle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cycle{padding:17px;display:flex;flex-direction:column;gap:11px;min-height:190px}.cycle h2{font-size:16px}.cycle p{font-size:12px;color:var(--muted)}.cycle .btn{margin-top:auto;align-self:start}.callout{border-right:3px solid #7ba99c;background:#f0f6f4;padding:12px 15px;border-radius:6px;color:#4a6562;font-size:12px;line-height:1.7;margin-top:15px}.toast{position:fixed;bottom:24px;left:24px;background:#173a3c;color:white;padding:11px 18px;border-radius:7px;box-shadow:0 4px 16px #122a3540;z-index:100;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.mobile-overlay{display:none}
+@media(max-width:1150px){.app{grid-template-columns:205px minmax(0,1fr)}.content{padding:20px}.topbar{padding:0 20px}.dashboard-grid,.detail-grid{grid-template-columns:1fr}.bar-list{grid-template-columns:1fr 1fr;column-gap:20px}.route-step{min-height:115px}.cycle-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{display:block}.sidebar{position:fixed;right:0;top:0;width:235px;z-index:90;transform:translateX(100%);transition:transform .2s}.sidebar.open{transform:none}.mobile-overlay.open{display:block;position:fixed;inset:0;background:#0d222775;z-index:85}.mobile-toggle{display:grid;place-items:center;background:none;border:0;padding:5px;color:var(--ink)}.mobile-toggle svg{width:24px;height:24px}.topbar{padding:0 12px;height:60px;gap:6px}.identity{display:none}.searchbox{width:155px;max-width:41vw}.search-popup{right:auto;left:0;width:310px}.crumb{font-size:10px;gap:5px}.content{padding:16px 12px 25px}.page-head{align-items:flex-start;flex-direction:column;gap:10px}.page-head h1{font-size:24px}.kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi{padding:10px}.kpi-value{font-size:28px}.kpi-top{font-size:11px}.kpi-foot{font-size:10px}.route{grid-template-columns:repeat(2,1fr)}.route-step:not(:last-child):after{display:none}.card-head{padding:13px}.card-body{padding:13px}.bar-list{grid-template-columns:1fr 1fr}.stage-strip{grid-template-columns:repeat(3,1fr)}.case-overview{grid-template-columns:1fr;gap:9px}.cycle-grid{grid-template-columns:1fr}.review-summary{grid-template-columns:1fr}.filters input{min-width:0;width:100%}.journal th,.journal td{padding:9px 7px}.ledger-pairs{grid-template-columns:1fr}.register td,.register th{padding:10px 11px}}
+@media print{.sidebar,.topbar,.actions,.stage-strip,.filters,.review-footer,.toast,.rowlink,.mobile-overlay{display:none!important}.app{display:block}.content{padding:0}.detail-grid,.dashboard-grid{display:block}.detail-grid>div{display:block}.card{margin-bottom:12px;break-inside:avoid;box-shadow:none}.page-head{display:block}.card-body{padding:10px}.status{color:#333;background:#efefef}.page-head h1{font-size:24pt}.register{white-space:normal}.note-area{min-height:45px}body{background:white}}
+.lab-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.lab-field{display:grid;gap:6px;color:var(--muted);font-size:12px}.lab-field input{border:1px solid #dce4e8;border-radius:6px;background:#fbfcfc;padding:12px 10px;font:700 21px Arial;color:var(--ink);direction:ltr;width:100%;text-align:left}.lab-result{font:700 34px Arial;direction:ltr;margin:12px 0;color:var(--accent);text-align:right}.lab-ledger{display:grid;gap:12px;margin:16px 0}.lab-ledger-row{display:grid;grid-template-columns:105px minmax(0,1fr) 105px;align-items:center;gap:9px;font-size:12px}.lab-ledger-row .track{height:20px;background:#edf1f3;border-radius:4px;overflow:hidden}.lab-ledger-row .track i{display:block;height:100%;border-radius:4px;background:#50978a}.lab-ledger-row strong{font:700 13px Arial;text-align:left;direction:ltr}.lab-ledger-row .track.fee i{background:#d2a467}.lab-ledger-row .track.deposit i{background:#4d8095}.lab-equation{border-radius:6px;background:#f5f8f7;padding:13px;margin:14px 0;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.lab-equation b{font:700 16px Arial;direction:ltr}.lab-link{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--border);width:100%;background:white;color:var(--ink);text-align:right;padding:12px 0;font-size:12px}.lab-link:last-child{border-bottom:0}.lab-link:hover{color:var(--accent)}.lab-link svg{width:17px;height:17px}.lab-alert{background:#fdf0db;color:#8c5e1c;padding:11px;border-radius:6px;font-size:12px}.lab-alert.ok{background:#e0f3ee;color:#186a54}@media(max-width:760px){.lab-inputs{grid-template-columns:1fr}.lab-ledger-row{grid-template-columns:70px 1fr 80px;font-size:10px}.lab-ledger-row strong{font-size:11px}}
+/* Interactive accounting atlas — WAEM enterprise theme */
+.atlas-card{overflow:hidden}.atlas-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface)}.atlas-search{position:relative;display:flex;align-items:center;flex:1;min-width:195px;max-width:370px}.atlas-search svg{position:absolute;right:10px;width:16px;height:16px;color:var(--muted)}.atlas-search input{width:100%;padding:8px 34px 8px 10px;border-radius:6px;border:1px solid #dce3e7;background:#f8fafb;font-size:12px}.atlas-search-pop{position:absolute;top:39px;right:0;left:0;border:1px solid var(--border);background:white;border-radius:6px;box-shadow:0 7px 20px #16353623;z-index:12;padding:4px;display:none;max-height:280px;overflow:auto}.atlas-search-pop.open{display:block}.atlas-toolbar .btn{padding:8px 10px}.atlas-tools{display:flex;gap:4px;align-items:center;padding-inline-start:6px;border-inline-start:1px solid var(--border)}.atlas-tools .btn{padding:7px 10px;min-width:33px}.atlas-zoom-label{font:12px Arial;color:var(--muted);min-width:43px;text-align:center;direction:ltr}.atlas-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-width:0}.atlas-board{background-color:#f8fafb;background-image:radial-gradient(#c6d4d5 .8px,transparent .8px);background-size:19px 19px;position:relative;overflow:hidden;min-width:0;display:flex;flex-direction:column}.atlas-board-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;background:#f8fafbe8;position:relative;z-index:1;border-bottom:1px solid #e3e9ec;font-size:11px;color:var(--muted)}.atlas-board-head .badge-like{font-size:10px;color:#286c61;border:1px solid #bfded4;background:#e6f3ef;border-radius:4px;padding:2px 6px}.atlas-svg{width:100%;height:clamp(490px,65vh,720px);display:block;touch-action:none;cursor:grab;user-select:none;overflow:hidden}.atlas-svg.dragging{cursor:grabbing}.atlas-edge{fill:none;stroke:#9cb7b4;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.atlas-edge.open{stroke:#409684;stroke-width:2.3}.atlas-edge.secondary{stroke:#afbdc4;stroke-dasharray:4 4}.atlas-node{cursor:pointer}.atlas-node rect{fill:#fff;stroke:#b7c9ce;stroke-width:1.5;rx:9;vector-effect:non-scaling-stroke}.atlas-node text{font-family:Tahoma,Arial,sans-serif;font-weight:600;font-size:15px;fill:var(--ink);text-anchor:middle;pointer-events:none;direction:rtl;unicode-bidi:plaintext}.atlas-node .sub{font-size:11px;fill:var(--muted);font-weight:400}.atlas-node.root rect{fill:var(--nav);stroke:var(--nav)}.atlas-node.root text{fill:#fff;font-weight:700;font-size:17px}.atlas-node.root .sub{fill:#b7cccc;font-size:11px;font-weight:400}.atlas-node.group rect{fill:#eef6f3;stroke:#a7c9be}.atlas-node.group text{fill:#215d53}.atlas-node.group.selected rect{fill:#dff1e9;stroke:var(--accent);stroke-width:2.6}.atlas-node.case.selected rect{fill:#e3f2ed;stroke:var(--accent);stroke-width:2.6}.atlas-node.case.noentry rect{fill:#f6f8fa;stroke:#bac8cf}.atlas-node.case.policy rect{fill:#fbf5ec;stroke:#cdb995}.atlas-node.stage rect{fill:#f4f8f7;stroke:#a9c2b9}.atlas-node.stage.selected rect{fill:var(--accent);stroke:var(--accent);stroke-width:2.1}.atlas-node.stage.selected text{fill:white}.atlas-node:hover rect,.atlas-node:focus-visible rect{stroke:var(--accent);stroke-width:3}.atlas-node.root:hover rect,.atlas-node.root:focus-visible rect{stroke:#83c4b3}.atlas-hint{padding:8px 12px;background:#fff;border-top:1px solid var(--border);color:var(--muted);font-size:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atlas-hint span{display:inline-flex;gap:5px;align-items:center}.atlas-key{width:10px;height:10px;border-radius:2px;border:1px solid #b8c8cc;display:inline-block;background:#fff}.atlas-key.group{background:#e8f3ed;border-color:#a7c9be}.atlas-key.selected{background:#d6eee2;border-color:#428e7d}.atlas-key.none{background:#f6f8fa;border-color:#bac8cf}.atlas-details{border-inline-start:1px solid var(--border);background:#fff;display:flex;flex-direction:column;min-width:0;max-height:calc(clamp(490px,65vh,720px) + 74px);overflow:auto}.atlas-details-content{padding:15px}.atlas-details h2{font-size:17px;line-height:1.65;margin:5px 0 10px}.atlas-details h3{font-size:12px;margin:12px 0 5px}.atlas-details p{color:#54666e;font-size:12px;line-height:1.85}.atlas-detail-block{border:1px solid var(--border);border-radius:6px;padding:10px 11px;margin:10px 0;background:#fafbfc}.atlas-detail-block b{font-size:11px;color:#526771;display:block;margin-bottom:5px}.atlas-detail-block p{font-size:12px}.atlas-detail-block.active{border-color:#9bcabb;background:#eef7f3}.atlas-detail-block.active b{color:var(--accent)}.atlas-details .actions{margin-top:13px;gap:6px}.atlas-details .actions .btn{font-size:11px;padding:8px 9px}.atlas-mini-journal{width:100%;border-collapse:collapse;margin:10px 0;font-size:11px}.atlas-mini-journal th,.atlas-mini-journal td{padding:8px 7px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}.atlas-mini-journal th{background:#f3f7f6;color:var(--muted);font-weight:400}.atlas-mini-journal td:first-child{white-space:nowrap;font-weight:bold;color:var(--accent)}.atlas-group-case{width:100%;border:0;border-bottom:1px solid var(--border);padding:10px 1px;background:white;text-align:right;color:var(--ink);font-size:12px;display:flex;gap:6px;align-items:center;justify-content:space-between}.atlas-group-case:hover{color:var(--accent)}.atlas-group-case svg{width:14px;height:14px;flex:none}.atlas-list{margin-top:8px}.atlas-detail-crumb{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.atlas-detail-crumb .case-code{font-size:10px}
+@media(max-width:1150px){.atlas-grid{grid-template-columns:minmax(0,1fr) 260px}.atlas-svg{height:560px}.atlas-details{max-height:635px}}
+@media(max-width:900px){.atlas-grid{grid-template-columns:1fr}.atlas-details{max-height:none;border-inline-start:0;border-top:1px solid var(--border)}.atlas-svg{height:480px}}
+@media(max-width:760px){.atlas-toolbar{padding:10px;gap:6px}.atlas-toolbar .btn{padding:6px 8px;font-size:11px}.atlas-search{max-width:none;min-width:100%}.atlas-svg{height:430px}.atlas-board-head{font-size:10px}.atlas-hint{font-size:9px}.atlas-details-content{padding:13px}}
+@media print{.atlas-toolbar{display:none!important}.atlas-grid{grid-template-columns:1fr}.atlas-svg{height:470px}.atlas-details{max-height:none}.atlas-board{background:none}.atlas-hint{display:none}}
+
+
+/* WAEM Base Visual Identity -- integrated illustrative-diagrams workspace */
+:root{color-scheme:light;--bg:#f7faf8;--surface:#fff;--border:#dbe8e2;--ink:#183b39;--muted:#607771;--nav:#143d35;--nav2:#1b5045;--accent:#247c69;--light:#e4f4ee;--amber:#987035;--shadow:0 12px 28px #193c3511}
+html,body{font-family:Tahoma,Arial,sans-serif!important;color:var(--ink)}
+.sidebar{background:linear-gradient(165deg,#143d35,#1b5045)!important}
+.brand .mark{background:#e4f4ee!important;color:#143d35!important}
+.nav-btn.active{box-shadow:inset -3px 0 #c9ab75!important;background:#ffffff1b!important}
+button:focus-visible,a:focus-visible{outline:3px solid #c5a56a;outline-offset:2px}
+.topbar{background:#fff!important;border-bottom:1px solid #dbe8e2!important}
+.card,.panel,.stat,.kpi{border-color:#dbe8e2;box-shadow:var(--shadow)}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;max-height:none}.main-shell{min-width:0}.nav-group{max-width:100%}}
+</style>
+<meta name="waem-module" content="illustrative-diagrams"><meta name="waem-data-mode" content="illustrative-only"></head>
+<body>
+<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><div class="mark"><svg viewBox="0 0 30 30" fill="none"><path d="M3 6l5.8 17L15 11l6.2 12L27 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><div><div class="brand-name">WAEM</div><div class="brand-sub">مركز المعالجات المالية</div></div></div><hr><nav id="navigation"></nav><div class="foot"><strong><span class="dot"></span>بيئة العرض التجريبي</strong>مقترح تطوير مقدم إلى BAG4<br><span dir="ltr">WAEM / DEMO 1.0</span></div></aside><div class="mobile-overlay" id="overlay"></div><div class="main-shell"><header class="topbar"><button class="mobile-toggle" id="menu" aria-label="القائمة"></button><div class="crumb" id="crumb"></div><div class="top-actions"><div class="searchbox" id="searchbox"><span id="searchicon"></span><input id="globalSearch" placeholder="ابحث عن معالجة أو حساب..." autocomplete="off" aria-label="بحث شامل"><div class="search-popup" id="searchResults"></div></div><div class="identity"><div class="avatar">B4</div><div><strong>عرض BAG4</strong><small>نسخة استعراض</small></div></div></div></header><main class="content" id="content"></main></div></div><div id="toast" class="toast" role="status"></div>
+<script>const DATA={
+  "groups": [
+    [
+      "sales",
+      "المبيعات والفوترة",
+      "🧾",
+      "cyan"
+    ],
+    [
+      "quotes",
+      "عروض الأسعار والعقود",
+      "🤝",
+      "amber"
+    ],
+    [
+      "receipts",
+      "التحصيل والقبض",
+      "💳",
+      "purple"
+    ],
+    [
+      "purchases",
+      "المشتريات والموردون",
+      "📦",
+      "green"
+    ],
+    [
+      "expenses",
+      "المصروفات والصرف",
+      "📉",
+      "pink"
+    ],
+    [
+      "tax",
+      "الضرائب والتصحيحات",
+      "⚖️",
+      "gold"
+    ],
+    [
+      "subscriptions",
+      "الاشتراكات والدفع",
+      "🔗",
+      "blue"
+    ],
+    [
+      "closing",
+      "التسويات والإقفال",
+      "📚",
+      "teal"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "service-invoice",
+      "group": "sales",
+      "title": "فاتورة خدمة بعد تحقق الإيراد",
+      "when": "عند إصدار فاتورة خدمة مستحقة وتحقق الالتزام الأدائي",
+      "debit": "العملاء 1,150",
+      "credit": "إيرادات الخدمات 1,000؛ ضريبة المخرجات 150",
+      "explain": "يزيد رصيد الذمم والإيراد والضريبة. القيمة مثال يفترض خضوع الخدمة لـ15%.",
+      "source": "فاتورة خدمة معتمدة",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "الإيراد في الدخل؛ العملاء والضريبة في المركز المالي",
+      "sample": 1000
+    },
+    {
+      "id": "unearned-invoice",
+      "group": "sales",
+      "title": "فاتورة قبل تقديم الخدمة",
+      "when": "إصدار فاتورة قبل إتمام الخدمة، وفق العقد والضوابط",
+      "debit": "العملاء 1,150",
+      "credit": "إيراد مؤجل/التزام عقد 1,000؛ ضريبة مخرجات 150 عند الاستحقاق",
+      "explain": "لا يجوز الاعتراف بالإيراد تلقائيًا لمجرد إصدار فاتورة؛ المعالجة الضريبية تتحدد عند تحقق الحدث الملزم.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "revenue-recognized",
+      "group": "sales",
+      "title": "الاعتراف بإيراد مؤجل",
+      "when": "بعد أداء الخدمة وفق أساس الاعتراف المناسب",
+      "debit": "إيراد مؤجل/التزام عقد 1,000",
+      "credit": "إيرادات الخدمات 1,000",
+      "explain": "نقل المبلغ من الالتزام إلى الإيراد؛ لا يتحرك البنك.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "client-credit",
+      "group": "sales",
+      "title": "إشعار دائن للعميل",
+      "when": "تخفيض فاتورة صادرة وفق سبب صحيح ومستند معتمد",
+      "debit": "مردودات أو تخفيض إيرادات 200؛ ضريبة مخرجات 30",
+      "credit": "العملاء 230",
+      "explain": "إشعار مرتبط بالفاتورة الأصلية؛ قد يكون استخدام حساب تخفيض الإيراد أو عكس الإيراد وفق السياسات.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "client-debit",
+      "group": "sales",
+      "title": "إشعار مدين للعميل",
+      "when": "زيادة مستحقة مسموحة بأصل تعاقدي",
+      "debit": "العملاء 115",
+      "credit": "إيرادات إضافية 100؛ ضريبة مخرجات 15",
+      "explain": "يجب أن يرتبط بمستند أصلي وبسبب معتمد.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "quote-noentry",
+      "group": "quotes",
+      "title": "إنشاء عرض سعر",
+      "when": "عند إنشاء عرض فني أو مالي أو إرساله",
+      "debit": "لا يوجد",
+      "credit": "لا يوجد",
+      "explain": "عرض السعر مستند تفاوضي؛ لا ينشئ إيرادًا أو ذممًا بمجرد إعداده.",
+      "source": "نسخة عرض السعر",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "accepted-quote",
+      "group": "quotes",
+      "title": "قبول العميل للعرض",
+      "when": "بعد موافقة العميل على الإصدار المعروض",
+      "debit": "لا يوجد عادة",
+      "credit": "لا يوجد عادة",
+      "explain": "يحفظ النظام الموافقة والإصدار والتاريخ؛ لا يرحل قيد تلقائيًا لقبول العرض فقط.",
+      "source": "موافقة العميل",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "contract-noentry",
+      "group": "quotes",
+      "title": "توقيع العقد دون دفعة",
+      "when": "عند التعاقد دون تحصيل أو أداء عمل",
+      "debit": "لا يوجد عادة",
+      "credit": "لا يوجد عادة",
+      "explain": "العقد يثبت حقوقًا والتزامات تشغيلية؛ قد تستلزم ظروف خاصة معالجة أخرى بعد مراجعة العقد.",
+      "source": "عقد معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "advance-receipt",
+      "group": "receipts",
+      "title": "استلام دفعة مقدمة",
+      "when": "استلام مبلغ قبل تقديم الخدمة",
+      "debit": "البنك 1,150",
+      "credit": "دفعات مقدمة من العملاء 1,000؛ ضريبة مخرجات 150 عند الانطباق",
+      "explain": "هذا مثال توضيحي مشروط بالمعالجة الضريبية المطبقة وتوثيق سبب الاستلام.",
+      "source": "إشعار بنك + سند قبض",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "invoice-settlement",
+      "group": "receipts",
+      "title": "تسوية دفعة مقدمة",
+      "when": "عند ربط الدفعة المقدمة بالفاتورة المستحقة",
+      "debit": "دفعات مقدمة من العملاء 1,000",
+      "credit": "العملاء 1,000",
+      "explain": "تسوية الالتزام مقابل ذمة العميل؛ تجنبي تسجيل ضريبة ثانية للجزء الذي عولج ضريبيًا مسبقًا.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "cash-collection",
+      "group": "receipts",
+      "title": "تحصيل كامل أو جزئي",
+      "when": "بعد تحقق دخول المال إلى البنك أو الصندوق",
+      "debit": "البنك 500",
+      "credit": "العملاء 500",
+      "explain": "تخفض الذمم ويزيد النقد. سداد العميل المبلغ لا يعني تحقق إيراد جديد.",
+      "source": "سند قبض + دليل بنكي",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "البنك والعملاء في المركز المالي؛ تدفقات تشغيلية عند التصنيف المناسب",
+      "sample": 500
+    },
+    {
+      "id": "refund",
+      "group": "receipts",
+      "title": "استرداد مبلغ للعميل",
+      "when": "بعد اعتماد الاسترداد واستحقاقه مع تحديد أصله",
+      "debit": "مستحقات رد للعميل 230",
+      "credit": "البنك 230",
+      "explain": "يتطلب إشعارًا دائناً عند الحاجة وتسوية ذمة أو التزام الرد وفق أصل العملية.",
+      "source": "قرار استرداد + مرجع دفع",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "vendor-invoice",
+      "group": "purchases",
+      "title": "فاتورة مشتريات خدمات",
+      "when": "اعتماد فاتورة خدمة من مورد",
+      "debit": "مصروف مهني 1,000؛ ضريبة مدخلات قابلة للاسترداد 150",
+      "credit": "الموردون 1,150",
+      "explain": "مدخلات الضريبة تخضع لشروط الخصم؛ لا تنسخيها تلقائيًا لكل فاتورة.",
+      "source": "فاتورة مورد معتمدة",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "المصروف في الدخل؛ الموردون والضريبة في المركز المالي",
+      "sample": 1000
+    },
+    {
+      "id": "inventory-purchase",
+      "group": "purchases",
+      "title": "شراء مخزون على الحساب",
+      "when": "استلام مخزون وربطه بالفاتورة المعتمدة",
+      "debit": "المخزون 1,000؛ ضريبة مدخلات 150 عند أهلية الخصم",
+      "credit": "الموردون 1,150",
+      "explain": "المخزون أصل ولا يصبح مصروفًا إلا عند استهلاكه أو بيعه وفق السياسة.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "vendor-payment",
+      "group": "purchases",
+      "title": "سداد المورد",
+      "when": "سداد فاتورة مشتريات كلية أو جزئية",
+      "debit": "الموردون 700",
+      "credit": "البنك 700",
+      "explain": "يقل رصيد المورد والبنك. لا تعيدي تسجيل المصروف عند السداد.",
+      "source": "سند صرف + إثبات بنك",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 700
+    },
+    {
+      "id": "supplier-advance",
+      "group": "purchases",
+      "title": "دفعة مقدمة لمورد",
+      "when": "تحويل مبلغ لمورد قبل استلام الخدمة",
+      "debit": "دفعات مقدمة للموردين 600",
+      "credit": "البنك 600",
+      "explain": "الأصل دفعة مقدمة لحين تقديم الخدمة والفاتورة والتسوية. راجعي المعالجة الضريبية.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 600
+    },
+    {
+      "id": "cash-expense",
+      "group": "expenses",
+      "title": "مصروف مدفوع مباشرة",
+      "when": "مصروف فعلي مدفوع نقدًا وليس مسجلًا ضمن فاتورة مورد",
+      "debit": "مصروفات تشغيلية 300",
+      "credit": "البنك/الصندوق 300",
+      "explain": "قيد واحد فقط. يُمنع تسجيل المصروف مرة ثانية من فواتير المشتريات.",
+      "source": "فاتورة/إيصال + سند صرف",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 300
+    },
+    {
+      "id": "accrued-expense",
+      "group": "expenses",
+      "title": "مصروف مستحق غير مدفوع",
+      "when": "عند تحمل المصروف في الفترة دون السداد",
+      "debit": "مصروفات تشغيلية 800",
+      "credit": "مصروفات مستحقة 800",
+      "explain": "يثبت المصروف في الفترة الصحيحة، ويُدفع الالتزام لاحقًا دون إعادة المصروف.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 800
+    },
+    {
+      "id": "accrual-payment",
+      "group": "expenses",
+      "title": "سداد مصروف مستحق",
+      "when": "بعد تسجيل مصروف مستحق سابقًا",
+      "debit": "مصروفات مستحقة 800",
+      "credit": "البنك 800",
+      "explain": "سداد التزام مسجل؛ ليس مصروفًا جديدًا.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 800
+    },
+    {
+      "id": "prepaid-expense",
+      "group": "expenses",
+      "title": "مصروف مدفوع مقدمًا",
+      "when": "سداد خدمة تخص فترات لاحقة",
+      "debit": "مصروفات مدفوعة مقدمًا 1,200",
+      "credit": "البنك 1,200",
+      "explain": "ثم يحمل الجزء المستهلك على مصروف الفترة وفق مدة الاستفادة.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1200
+    },
+    {
+      "id": "prepaid-amortization",
+      "group": "expenses",
+      "title": "تحميل مصروف مقدم على الفترة",
+      "when": "عند انقضاء شهر من 12 شهرًا",
+      "debit": "مصروف اشتراك 100",
+      "credit": "مصروفات مدفوعة مقدمًا 100",
+      "explain": "يخفض الأصل ويثبت مصروف شهر واحد؛ لا يتحرك البنك.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 100
+    },
+    {
+      "id": "tax-payment",
+      "group": "tax",
+      "title": "سداد صافي ضريبة مستحقة",
+      "when": "بعد احتساب إقرار ضريبة معتمد",
+      "debit": "ضريبة قيمة مضافة مستحقة 1,000",
+      "credit": "البنك 1,000",
+      "explain": "مثال مختصر؛ التسوية مع ضريبة المدخلات تكون قبل الدفع وتخضع للمعالجة الرسمية.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "tax-credit",
+      "group": "tax",
+      "title": "تسوية ضريبة المدخلات والمخرجات",
+      "when": "عند إعداد التسوية الضريبية وفق الفترات",
+      "debit": "ضريبة المخرجات 1,500",
+      "credit": "ضريبة المدخلات 500؛ ضريبة مستحقة 1,000",
+      "explain": "لا تخلطي صافي الضريبة بالإيراد أو المصروف دون فحص قابلية خصم المدخلات.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1500
+    },
+    {
+      "id": "subscription-payment",
+      "group": "subscriptions",
+      "title": "سداد اشتراك عميل وائم",
+      "when": "تأكيد الدفع من المزود الموثوق",
+      "debit": "حساب تسوية مزود الدفع 1,150",
+      "credit": "العملاء 1,150",
+      "explain": "بوابة وائم ترسل حدثًا موثقًا، والمحرك المحاسبي يتولى القيد مرة واحدة؛ رسوم المزود قيد مستقل.",
+      "source": "حدث دفع متحقق من المزود",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    },
+    {
+      "id": "provider-fee",
+      "group": "subscriptions",
+      "title": "رسوم بوابة الدفع",
+      "when": "عند استلام تقرير رسوم فعلي من المزود",
+      "debit": "مصروف عمولات دفع 30",
+      "credit": "حساب تسوية مزود الدفع 30",
+      "explain": "يرتبط بمرجع تسوية، مع التحقق من أي ضريبة على الرسوم وتوقيتها.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 30
+    },
+    {
+      "id": "provider-settlement",
+      "group": "subscriptions",
+      "title": "تسوية بوابة الدفع بالبنك",
+      "when": "عند تحويل صافي المبلغ من مزود الدفع",
+      "debit": "البنك 1,120",
+      "credit": "حساب تسوية مزود الدفع 1,120",
+      "explain": "صافي المثال 1150 ناقص 30، ويجب مطابقته بكشف البنك.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1120
+    },
+    {
+      "id": "monthly-depreciation",
+      "group": "closing",
+      "title": "قيد إهلاك شهري",
+      "when": "عند نهاية الفترة للأصول القابلة للإهلاك",
+      "debit": "مصروف إهلاك 250",
+      "credit": "مجمع إهلاك 250",
+      "explain": "المصروف في قائمة الدخل؛ مجمع الإهلاك يخفض صافي القيمة الدفترية للأصل.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 250
+    },
+    {
+      "id": "reversal",
+      "group": "closing",
+      "title": "عكس قيد مرحل",
+      "when": "بعد اعتماد تصحيح خطأ مع المحافظة على التاريخ",
+      "debit": "الحساب الدائن سابقًا 500",
+      "credit": "الحساب المدين سابقًا 500",
+      "explain": "يُنشأ قيد عكسي جديد؛ لا يمحى القيد المعتمد السابق.",
+      "source": "مستند معتمد",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 500
+    },
+    {
+      "id": "close-period",
+      "group": "closing",
+      "title": "إقفال الفترة",
+      "when": "بعد التسويات والمراجعة والمطابقات",
+      "debit": "حسب قيود الإقفال",
+      "credit": "حسب قيود الإقفال",
+      "explain": "تُراجع الأرصدة والتقارير، ثم يُمنع التعديل غير المعتمد على الفترة.",
+      "source": "محضر إقفال",
+      "checks": "تحقق من الحسابات والسياسة والتاريخ والضريبة قبل الترحيل",
+      "report": "قائمة المركز المالي / قائمة الدخل بحسب نوع الحساب",
+      "sample": 1000
+    }
+  ]
+};</script>
+<script>
+'use strict';
+const {groups,cases}=DATA,$=id=>document.getElementById(id);
+const ICONS={home:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',route:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v6a4 4 0 004 4h4m4 0v-4a4 4 0 00-4-4h-3"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',review:'<path d="M12 22s8-4 8-12V5l-8-3-8 3v5c0 8 8 12 8 12z"/><path d="m8 12 3 3 5-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',arrow:'<path d="m15 18-6-6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',bank:'<path d="m3 9 9-6 9 6M4 10h16M6 10v8m6-8v8m6-8v8M3 21h18"/>',check:'<path d="m5 12 4 4L19 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',print:'<path d="M7 7V3h10v4M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chart:'<path d="M4 4v16h16M8 16v-5m4 5V7m4 9v-8"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',link:'<path d="m10 13 4-4M8 16l-2 2a4 4 0 01-6-6l5-5a4 4 0 016 0m5 1 2-2a4 4 0 016 6l-5 5a4 4 0 01-6 0" transform="translate(1,-1) scale(.9)"/>',settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/>'};
+const icon=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||ICONS.doc)+'</svg>';
+const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const groupOf=c=>groups.find(g=>g[0]===c.group), byId=id=>cases.find(c=>c.id===id), code=c=>'WA-'+String(cases.indexOf(c)+1).padStart(3,'0');
+const findMatch=(c,q)=>normalize([c.title,c.explain,c.debit,c.credit,c.id,code(c),groupOf(c)[1],c.source].join(' ')).includes(normalize(q.trim()));
+const noEntry=c=>c.debit.startsWith('لا يوجد'), policy=c=>c.id==='close-period';
+const parse=s=>s.split('؛').map(raw=>{const m=raw.match(/^(.*?)\s+([\d,]+(?:\.\d+)?)\s*(.*)$/);return m?{name:m[1].trim(),amount:Number(m[2].replace(/,/g,'')),suffix:m[3].trim()}:{name:raw.trim(),amount:null,suffix:''}});
+const journal=c=>{if(noEntry(c)||policy(c))return null;return [...parse(c.debit).map(x=>({...x,debit:x.amount,credit:0})),...parse(c.credit).map(x=>({...x,debit:0,credit:x.amount}))]};
+const totals=c=>{const rows=journal(c);if(!rows||rows.some(r=>r.amount===null))return null;return {debit:rows.reduce((a,r)=>a+r.debit,0),credit:rows.reduce((a,r)=>a+r.credit,0)}};
+const f=x=>new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x);
+let storageOK=true, reviews={};try{reviews=JSON.parse(localStorage.getItem('waem_demo_review_1')||'{}')||{};}catch(err){storageOK=false;}const save=()=>{try{localStorage.setItem('waem_demo_review_1',JSON.stringify(reviews))}catch(err){storageOK=false}};
+const review=c=>reviews[c.id]||{checks:[false,false,false,false],note:'',done:false};
+const reviewStatus=c=>review(c).done?'ready':(review(c).note||review(c).checks.some(Boolean))?'draft':'new';
+const kind=c=>noEntry(c)?['بلا قيد','none']:policy(c)?['وفق السياسة','policy']:['قيد توضيحي','ready'];
+const badge=(text,cls='')=>'<span class="status '+cls+'">'+e(text)+'</span>';
+const reviewBadge=c=>reviewStatus(c)==='ready'?badge('مراجَع تجريبيًا','ready'):reviewStatus(c)==='draft'?badge('قيد المراجعة','draft'):badge('غير مراجع');
+const routes=[
+{name:'من العرض إلى التحصيل',ids:['quote-noentry','accepted-quote','service-invoice','cash-collection'],note:'مسار مرجعي يوضح الفرق بين المستند التجاري والحدث المحاسبي ثم التحصيل؛ أمثلة المبالغ مستقلة.'},
+{name:'من الشراء إلى السداد',ids:['vendor-invoice','vendor-payment'],note:'يربط فاتورة المورد بالالتزام ثم السداد. المبالغ في كل مثال مستقلة.'},
+{name:'تسوية بوابة الدفع',ids:['subscription-payment','provider-fee','provider-settlement'],note:'مثال مترابط: 1,150 ريالاً إجمالي التحصيل، 30 ريالاً رسومًا، و1,120 ريالاً مبلغ التسوية.'},
+{name:'تسوية الضريبة والإقفال',ids:['tax-credit','tax-payment','close-period'],note:'مسار مرجعي يبيّن مرحلة التسوية والسداد ثم الإقفال وفق السياسة المعتمدة.'}
+];
+let view='home',caseId='',groupFilter='all',typeFilter='all',regQ='',reviewFilter='all',activeRoute=0,activeStage=2;
+const navItems=[['home','home','نظرة عامة'],['cycles','route','دورات العمل'],['atlas','route','المخطط المحاسبي'],['register','list','سجل المعالجات'],['review','review','مركز المراجعة'],['lab','chart','مختبر التسوية']];
+function nav(){let n='<div class="nav-group"><div class="nav-heading">مساحة العمل</div>'+navItems.map(([id,ic,label])=>'<button class="nav-btn '+(view===id||view==='case'&&id==='register'?'active':'')+'" data-view="'+id+'">'+icon(ic)+'<span>'+label+'</span>'+(id==='register'?'<span class="count">'+cases.length+'</span>':'')+'</button>').join('')+'</div><div class="nav-group" style="margin-top:24px"><div class="nav-heading">مرجع النظام</div>'+groups.map((g,i)=>'<button class="nav-btn '+(view==='register'&&groupFilter===g[0]?'active':'')+'" data-group="'+g[0]+'">'+icon(['doc','link','bank','layers','chart','review','bank','settings'][i])+'<span>'+e(g[1])+'</span><span class="count">'+cases.filter(c=>c.group===g[0]).length+'</span></button>').join('')+'</div>';$('navigation').innerHTML=n}
+const head=(label,title,sub,actions='')=>'<div class="page-head"><div><div class="eyebrow">'+e(label)+' <span class="flag">DEMO</span></div><h1>'+e(title)+'</h1><p class="subtitle">'+e(sub)+'</p></div><div class="actions">'+actions+'</div></div>';
+const button=(label,ic,attrs='',primary=false)=>'<button class="btn '+(primary?'primary':'')+'" '+attrs+'>'+icon(ic)+e(label)+'</button>';
+const cap=(title,sub,action='')=>'<div class="card-head"><div><h2>'+e(title)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>'+action+'</div>';
+function kpi(name,val,ic,foot){return '<div class="kpi"><div class="kpi-top"><span>'+name+'</span><span class="kpi-icon">'+icon(ic)+'</span></div><div class="kpi-value">'+val+'</div><div class="kpi-foot">'+foot+'</div></div>'}
+const table=(items,reviewMode=false)=>'<div class="table-wrap"><table class="register"><thead><tr><th>الرمز</th><th>المعالجة</th><th>دورة العمل</th><th>نوع الحدث</th><th>المراجعة</th><th></th></tr></thead><tbody>'+items.map(c=>'<tr data-case="'+c.id+'"><td><span class="case-code">'+code(c)+'</span></td><td><strong>'+e(c.title)+'</strong></td><td>'+e(groupOf(c)[1])+'</td><td>'+badge(...kind(c))+'</td><td>'+reviewBadge(c)+'</td><td><button class="rowlink" data-case="'+c.id+'" aria-label="فتح '+e(c.title)+'">فتح ‹</button></td></tr>').join('')+'</tbody></table>'+(items.length?'':'<div class="empty">لا توجد معالجات مطابقة للفلاتر.</div>')+'</div>';
+function home(){const ready=cases.filter(c=>review(c).done).length;const quant=cases.filter(c=>totals(c)).length;const rt=routes[activeRoute];$('content').innerHTML=head('مساحة العمل','مركز المعالجات المالية','مرجع موحّد لتتبّع الحدث المالي وفحص القيد والرقابة.',button('فتح المخطط المحاسبي','route','data-view="atlas"',true)+button('استعراض المعالجات','list','data-view="register"'))+ '<div class="kpis">'+kpi('إجمالي المعالجات',cases.length,'list','قاعدة المعالجات المرفقة')+kpi('دورات العمل',groups.length,'route','دورات تشغيلية ومحاسبية')+kpi('قيود بأمثلة رقمية',quant,'chart','تتضمن مدينًا ودائنًا قابلين للفحص')+kpi('معالجات مراجعَة',ready+' <small>/ '+cases.length+'</small>','review','مراجعة محلية تجريبية')+'</div><div class="dashboard-grid"><section class="card">'+cap('تتبّع دورة المعاملة','انتقل من الحدث التشغيلي إلى الأثر المحاسبي.',badge('مسارات مرجعية','none'))+'<div class="card-body"><div class="route-tabs">'+routes.map((r,i)=>'<button class="tab '+(activeRoute===i?'active':'')+'" data-route="'+i+'">'+e(r.name)+'</button>').join('')+'</div><div class="route" style="--n:'+rt.ids.length+'">'+rt.ids.map((id,i)=>{const c=byId(id);return '<button class="route-step" data-case="'+id+'"><span class="step-icon">'+icon(['doc','check','list','bank'][i]||'doc')+'</span><strong>'+e(c.title)+'</strong><small class="mono">'+code(c)+'</small>'+badge(...kind(c))+'</button>'}).join('')+'</div><div class="route-note">'+icon('info')+e(rt.note)+'</div></div></section><section class="card">'+cap('توزيع المعالجات','حسب دورة العمل')+'<div class="card-body bar-list">'+groups.map(g=>{const n=cases.filter(c=>c.group===g[0]).length;return '<button class="bar-item" data-group="'+g[0]+'"><span>'+e(g[1])+'</span><b>'+n+'</b><div class="bar-track"><i style="width:'+100*n/Math.max(...groups.map(g=>cases.filter(c=>c.group===g[0]).length))+'%"></i></div></button>'}).join('')+'</div></section></div><section class="card">'+cap('سجل المعالجات','معاينة أول عناصر المرجع',button('عرض الكل','arrow','data-view="register"'))+table(cases.slice(0,5))+'<div class="table-footer"><span>عرض 5 من '+cases.length+' معالجة</span><span>عرض توضيحي · غير متصل بحسابات المنشأة</span></div></section>'}
+function cycles(){ $('content').innerHTML=head('مساحة العمل','دورات العمل','تصفية المعالجات وفق دورة العمل، دون تكرار القيد.',button('السجل الكامل','list','data-view="register"'))+'<div class="cycle-grid">'+groups.map((g,i)=>{const subset=cases.filter(c=>c.group===g[0]);return '<section class="card cycle"><div class="kpi-top"><span class="kpi-icon">'+icon(['doc','link','bank','layers','chart','review','bank','settings'][i])+'</span><span class="case-code">CYCLE '+String(i+1).padStart(2,'0')+'</span></div><h2>'+e(g[1])+'</h2><p>'+subset.length+' معالجة، منها '+subset.filter(c=>totals(c)).length+' بأمثلة رقمية.</p><div class="progress-wrap"><span style="width:'+100*subset.filter(c=>review(c).done).length/subset.length+'%"></span></div>'+button('فتح الدورة','arrow','data-group="'+g[0]+'"')+'</section>'}).join('')+'</div>'}
+function getFiltered(){return cases.filter(c=>(groupFilter==='all'||c.group===groupFilter)&&(typeFilter==='all'||typeFilter==='none'&&noEntry(c)||typeFilter==='policy'&&policy(c)||typeFilter==='journal'&&!!journal(c))&&findMatch(c,regQ))}
+function updateRegister(){const rs=getFiltered();$('results').innerHTML=table(rs)+'<div class="table-footer"><span>عدد النتائج: '+rs.length+' من '+cases.length+'</span><span>WAEM · مرجع المعالجات</span></div>'}
+function register(){ $('content').innerHTML=head('مساحة العمل','سجل المعالجات','استعرض كل معالجة، أو ابحث حسب الحساب أو المستند أو الرمز.',button('تصدير السجل','download','data-action="export"',true))+'<section class="card">'+cap('مكتبة المعالجات','قسم المعالجة والمستند والأثر والمراجعة')+'<div class="filters"><input id="regQ" placeholder="بحث في السجل..." value="'+e(regQ)+'"><select id="groupFilter" aria-label="دورة العمل"><option value="all">جميع الدورات</option>'+groups.map(g=>'<option value="'+g[0]+'" '+(g[0]===groupFilter?'selected':'')+'>'+e(g[1])+'</option>').join('')+'</select><select id="typeFilter" aria-label="نوع الحدث"><option value="all">جميع أنواع الأحداث</option>'+[['journal','قيد توضيحي'],['none','بلا قيد'],['policy','وفق السياسة']].map(([id,n])=>'<option value="'+id+'" '+(typeFilter===id?'selected':'')+'>'+n+'</option>').join('')+'</select><button class="btn small" data-action="clearFilters">مسح الفلاتر</button></div><div id="results"></div></section>';updateRegister();$('regQ').oninput=ev=>{regQ=ev.target.value;updateRegister()};$('groupFilter').onchange=ev=>{groupFilter=ev.target.value;nav();updateRegister()};$('typeFilter').onchange=ev=>{typeFilter=ev.target.value;updateRegister()}}
+const stages=['المستند','الاعتماد','اليومية','الأستاذ','الميزان','القوائم'];
+function stageContent(c){const j=journal(c),t=totals(c),none=noEntry(c),p=policy(c);switch(activeStage){case 0:return ['المستند المصدر',c.source];case 1:return ['الرقابة قبل المعالجة',c.checks];case 2:return ['اليومية العامة',none?'لا ينشأ قيد لهذا الحدث وحده.':p?'تعتمد قيود الإقفال على السياسة المعتمدة والأرصدة؛ لا يوجد قيد رقمي موحّد.':'الفحص أدناه يفصل الحسابات والمبالغ ويختبر توازن المثال رقميًا.'];case 3:return ['دفتر الأستاذ',none?'لا ترحيل محاسبي لهذا الحدث.':p?'يُراجع الترحيل وفق قيود الإقفال المعتمدة.':'تعرض البطاقات أدناه أثر القيد على كل حساب بصورة مستقلة.'];case 4:return ['ميزان المراجعة',none?'لا يتغير ميزان المراجعة لهذا الحدث وحده.':t?'إجمالي حركة المدين والدائن في المثال: '+f(t.debit)+' / '+f(t.credit)+' ريال. هذا فحص حركة القيد وليس ميزان مراجعة شاملًا.':'يتطلب إعداد الميزان أرصدة الأستاذ الفعلية.'];case 5:return ['القوائم المالية',none?'لا أثر مالي مباشر لهذا الحدث وحده.':c.report]}}
+function ledger(c){const r=journal(c);if(!r)return '';return '<div class="ledger-pairs">'+r.map(x=>'<div class="ledger-account"><strong>'+e(x.name)+'</strong><div class="ledger-row"><span>مدين<br><b>'+(x.debit?f(x.debit):'—')+'</b></span><span>دائن<br><b>'+(x.credit?f(x.credit):'—')+'</b></span></div></div>').join('')+'</div>'}
+function stagePanel(c){const s=stageContent(c);return '<h3>'+e(s[0])+'</h3><p>'+e(s[1])+'</p>'+(activeStage===3?ledger(c):'')}
+function journalCard(c){const j=journal(c),t=totals(c);if(!j)return '<section class="card">'+cap('سند اليومية','المعالجة المحاسبية')+'<div class="no-entry"><strong>'+e(noEntry(c)?'لا يوجد قيد لهذا الحدث':'معالجة مرتبطة بسياسة الإقفال')+'</strong>'+e(noEntry(c)?c.explain:'لا تُنشأ مبالغ افتراضية لتعبئة قيد الإقفال. تُستمد الحسابات والأرصدة من السياسة والبيانات المعتمدة.')+'</div></section>';
+return '<section class="card">'+cap('سند اليومية','مثال رقمي من المرجع',badge('غير مرحّل','none'))+'<div class="journal-meta"><span>رقم المعالجة <b class="mono">'+code(c)+'</b></span><span>العملة: SAR · توضيحي</span></div><div class="table-wrap"><table class="journal"><thead><tr><th>الحساب</th><th>مدين (ر.س)</th><th>دائن (ر.س)</th></tr></thead><tbody>'+j.map(r=>'<tr><td><strong>'+e(r.name)+'</strong>'+(r.suffix?'<div class="account-sub">'+e(r.suffix)+'</div>':'')+'</td><td>'+(r.debit?f(r.debit):'—')+'</td><td>'+(r.credit?f(r.credit):'—')+'</td></tr>').join('')+'</tbody>'+(t?'<tfoot><tr><td>الإجمالي</td><td>'+f(t.debit)+'</td><td>'+f(t.credit)+'</td></tr></tfoot>':'')+'</table></div><div class="balance-line '+(!t||t.debit!==t.credit?'warn':'')+'">'+icon(t&&t.debit===t.credit?'check':'info')+(t&&t.debit===t.credit?'المثال متوازن حسابيًا · الفرق 0.00 ر.س':'يتطلب التحقق من المبالغ')+'</div></section>'}
+const checklist=['مطابقة الحدث بالمستند المصدر','التحقق من توقيت الاعتراف والمعالجة','مراجعة الحسابات والمعالجة الضريبية عند الانطباق','التحقق من الأثر والتوازن عند وجود قيد'];
+function reviewBox(c){const r=review(c),n=r.checks.filter(Boolean).length;return '<section class="card">'+cap('قائمة المراجعة','سجل محلي للتجربة فقط',reviewBadge(c))+'<div class="card-body"><div style="display:flex;justify-content:space-between;font-size:12px"><span>اكتمال التحقق</span><b id="reviewCount">'+n+' من 4</b></div><div class="progress-wrap"><span id="reviewProgress" style="width:'+n*25+'%"></span></div>'+checklist.map((v,i)=>'<label class="check-row"><input type="checkbox" data-check="'+i+'" '+(r.checks[i]?'checked':'')+'><span>'+v+'</span></label>').join('')+'<label class="note-label" for="reviewNote">ملاحظات المراجع</label><textarea id="reviewNote" class="note-area" placeholder="أضف نتيجة الفحص أو نقاط تحتاج مراجعة...">'+e(r.note)+'</textarea><div class="review-footer"><button class="btn primary" id="completeReview" '+(n!==4||r.done?'disabled':'')+'>'+icon('check')+(r.done?'اكتملت المراجعة':'إكمال المراجعة')+'</button><button class="btn small" id="resetReview">إعادة ضبط</button></div><p class="small-note">المراجعة لا تعني اعتمادًا فعليًا أو ترحيلًا ماليًا.</p></div></section>'}
+function wireReview(c){const update=()=>{const n=review(c).checks.filter(Boolean).length; const oldBadge=document.querySelector('#reviewCount')?.closest('.card')?.querySelector('.card-head .status');if(oldBadge)oldBadge.outerHTML=reviewBadge(c);$('reviewCount').textContent=n+' من 4';$('reviewProgress').style.width=n*25+'%';$('completeReview').disabled=n!==4||review(c).done;};document.querySelectorAll('[data-check]').forEach(b=>b.onchange=()=>{const r=review(c);r.checks[+b.dataset.check]=b.checked;r.done=false;reviews[c.id]=r;save();update();$('completeReview').innerHTML=icon('check')+'إكمال المراجعة';});$('reviewNote').oninput=ev=>{const r=review(c);r.note=ev.target.value;reviews[c.id]=r;save();};$('completeReview').onclick=()=>{const r=review(c);if(!r.checks.every(Boolean))return;r.done=true;reviews[c.id]=r;save();render(false);toast(storageOK?'تم حفظ المراجعة التجريبية':'اكتملت المراجعة لهذه الجلسة')};$('resetReview').onclick=()=>{delete reviews[c.id];save();render(false);toast('أعيد ضبط المراجعة')}}
+function detail(c){$('content').innerHTML=head('سجل المعالجات / '+code(c),c.title,groupOf(c)[1],button('رجوع للسجل','arrow','data-view="register"')+button('المخطط المحاسبي','route','data-view="atlas"')+button('طباعة بطاقة','print','data-action="print"')+button('تصدير القيد','download','data-action="exportCase"',true))+'<div class="case-overview"><div><h3>وصف الحدث '+badge(...kind(c))+'</h3><p>'+e(c.explain)+'</p></div><div><h3>توقيت المعالجة</h3><p>'+e(c.when)+'</p></div></div><div class="detail-grid"><div><section class="card">'+cap('مسار الأثر المحاسبي','اختر مرحلة لفحص تفاصيلها.')+'<div class="stage-strip">'+stages.map((s,i)=>'<button class="stage '+(i===activeStage?'active':'')+'" data-stage="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+s+'</button>').join('')+'</div><div class="stage-panel" id="stagePanel">'+stagePanel(c)+'</div></section>'+journalCard(c)+'</div><div><section class="card">'+cap('بطاقة الضبط','المستند والمتطلبات والأثر')+'<div class="card-body panel-list"><div class="info-row"><small>المستند الداعم</small><p>'+e(c.source)+'</p></div><div class="info-row"><small>التحقق قبل الترحيل</small><p>'+e(c.checks)+'</p></div><div class="info-row"><small>أثر القوائم</small><p>'+e(noEntry(c)?'لا أثر مالي مباشر لهذا الحدث وحده.':c.report)+'</p></div></div></section>'+reviewBox(c)+'</div></div><div class="callout">المعالجة والأرقام من المرجع المرفق، للاسترشاد والعرض. تعتمد المعالجة الفعلية على سياسة المنشأة والعقد والمستندات والقواعد السارية؛ لا يُستخدم هذا النموذج لإصدار أو ترحيل قيود حقيقية.</div>';wireReview(c)}
+function reviewCenter(){const done=cases.filter(c=>reviewStatus(c)==='ready'),draft=cases.filter(c=>reviewStatus(c)==='draft'),fresh=cases.filter(c=>reviewStatus(c)==='new');const select=reviewFilter==='all'?cases:cases.filter(c=>reviewStatus(c)===reviewFilter);$('content').innerHTML=head('مساحة العمل','مركز المراجعة','متابعة اكتمال الفحص المحلي للمعالجات.',button('تصدير سجل المراجعة','download','data-action="exportReview"',true))+'<div class="review-summary">'+[['المراجعة مكتملة',done.length,'ready'],['قيد المراجعة',draft.length,'draft'],['غير مراجع',fresh.length,'new']].map(([x,n,id])=>'<button class="card" style="text-align:right;color:var(--ink);border-color:'+(reviewFilter===id?'#409784':'var(--border)')+'" data-reviewfilter="'+id+'"><span class="muted">'+x+'</span><strong>'+n+'</strong></button>').join('')+'</div><section class="card">'+cap('قائمة المراجعة','اختَر معالجة لفتح الفحص والملاحظات.',button('إظهار الكل','list','data-reviewfilter="all"'))+table(select,true)+'<div class="table-footer"><span>'+select.length+' معالجة</span><span>محفوظ محليًا في هذا المتصفح</span></div></section>'}
+let labValues={gross:'1150',fee:'30',deposit:'1120'};
+function computeLab(v){const nums=Object.values(v).map(Number);if(Object.values(v).some(x=>String(x).trim()==='')||nums.some(x=>!Number.isFinite(x)||x<0||x>1e10))return null;const [gross,fee,deposit]=nums.map(n=>Math.round(n*100));if(fee>gross)return null;return {gross:gross/100,fee:fee/100,deposit:deposit/100,expected:(gross-fee)/100,diff:(gross-fee-deposit)/100}}
+function lab(){ $('content').innerHTML=head('مساحة العمل','مختبر تسوية بوابة الدفع','محاكاة تفاعلية لمسار التحصيل والرسوم والإيداع البنكي من المثال المرفق.',button('إعادة المثال الأصلي','clock','data-action="resetLab"'))+'<div class="detail-grid"><div><section class="card">'+cap('بيانات المعاملة','عدّل المبالغ لاختبار نتيجة المطابقة.',badge('SAR','none'))+'<div class="card-body"><div class="lab-inputs">'+[['gross','إجمالي التحصيل'],['fee','عمولة مزود الدفع'],['deposit','المبلغ المودع في البنك']].map(([id,label])=>'<label class="lab-field">'+label+'<input type="number" id="lab-'+id+'" step="0.01" min="0" value="'+e(labValues[id])+'"></label>').join('')+'</div><div id="labSummary"></div></div></section><section class="card">'+cap('حركة حساب التسوية','أثر التحصيل والرسوم والإيداع على حساب التسوية في هذا المثال.')+'<div class="card-body" id="labMovement"></div></section></div><div><section class="card">'+cap('نتيجة المطابقة','فحص حسابي تجريبي')+'<div class="card-body" id="labStatus"></div></section><section class="card">'+cap('المعالجات المرتبطة','افتح بطاقة أي حدث')+'<div class="card-body">'+['subscription-payment','provider-fee','provider-settlement'].map(id=>'<button class="lab-link" data-case="'+id+'"><span><b>'+e(byId(id).title)+'</b><br><small class="case-code">'+code(byId(id))+'</small></span>'+icon('arrow')+'</button>').join('')+'</div></section></div></div><div class="callout">المختبر يحاكي حالة مرجعية بسيطة من البيانات المرفقة ولا يعالج ضريبة الرسوم أو الحالات الاستثنائية. اختلاف المطابقة لا ينشئ قيد تصحيح تلقائيًا ولا يغني عن كشف مزود الدفع وكشف البنك.</div>';for(const key of ['gross','fee','deposit'])$('lab-'+key).oninput=ev=>{labValues[key]=ev.target.value;calcLab()};calcLab()}
+function calcLab(){const v=computeLab(labValues);if(!v){$('labSummary').innerHTML='<div class="lab-alert" style="margin-top:15px">أدخل مبالغ صحيحة غير سالبة، وتحقق من أن الرسوم لا تتجاوز التحصيل.</div>';$('labMovement').innerHTML='<div class="empty">أكمل البيانات أولًا.</div>';$('labStatus').innerHTML=badge('بيانات غير مكتملة','policy');return}const {gross,fee,deposit,expected,diff}=v,max=Math.max(gross,fee,deposit,1);$('labSummary').innerHTML='<div class="lab-equation"><span>صافي التسوية المتوقع = التحصيل − العمولة</span><b>'+f(expected)+' SAR</b></div><div class="lab-ledger">'+[['التحصيل',gross,''],['العمولة',fee,'fee'],['الإيداع',deposit,'deposit']].map(([label,n,cls])=>'<div class="lab-ledger-row"><span>'+label+'</span><div class="track '+cls+'"><i style="width:'+n/max*100+'%"></i></div><strong>'+f(n)+'</strong></div>').join('')+'</div>';$('labStatus').innerHTML=badge(diff===0?'مطابقة حسابية':'يوجد فرق',diff===0?'ready':'policy')+'<div class="lab-result">'+f(diff)+' <span style="font:13px Arial;color:#657a83">SAR</span></div><p class="muted">الفرق بين صافي التسوية المتوقع والمبلغ المودع.</p><div class="lab-alert '+(diff===0?'ok':'')+'" style="margin-top:12px">'+(diff===0?'لا يوجد فرق في هذا المثال.':'راجع مستند التسوية وكشف البنك والرسوم قبل اعتماد المعالجة.')+'</div>';$('labMovement').innerHTML='<table class="journal"><thead><tr><th>الحركة على حساب التسوية</th><th>مدين</th><th>دائن</th></tr></thead><tbody><tr><td>تحصيل العميل</td><td>'+f(gross)+'</td><td>—</td></tr><tr><td>رسوم المزود</td><td>—</td><td>'+f(fee)+'</td></tr><tr><td>الإيداع في البنك</td><td>—</td><td>'+f(deposit)+'</td></tr></tbody><tfoot><tr><td>إجمالي الحركة</td><td>'+f(gross)+'</td><td>'+f(fee+deposit)+'</td></tr></tfoot></table>'}
+/* Integrated diagram: same hierarchy and cases as the uploaded WAEM atlas. */
+const atlasState={group:'',selected:'',phase:-1,all:false,scale:1,tx:0,ty:0,w:1,h:1,layoutW:1260,layoutH:420,drag:null};
+const atlasPhases=['المستند المصدر','المراجعة والاعتماد','القيد في اليومية','دفتر الأستاذ','ميزان المراجعة','القوائم المالية'];
+const atlasSVGNS='http://www.w3.org/2000/svg';
+function atlasEl(tag,attrs={},parent){const obj=document.createElementNS(atlasSVGNS,tag);for(const [k,v] of Object.entries(attrs))obj.setAttribute(k,String(v));if(parent)parent.appendChild(obj);return obj}
+function atlasLines(text,limit=25){const words=String(text).split(/\s+/),lines=[];let line='';for(const w of words){if(line&&(line+' '+w).length>limit){lines.push(line);line=w}else line+=(line?' ':'')+w}if(line)lines.push(line);return lines}
+function atlasText(parent,txt,x,y,cls='',limit=24){const lines=atlasLines(txt,limit),t=atlasEl('text',{x,y:y-(lines.length-1)*9,class:cls},parent);lines.forEach((v,i)=>{const sp=atlasEl('tspan',{x,dy:i?19:0},t);sp.textContent=v});return t}
+function atlasNode(ref,label,x,y,w,h,kind,sub='',selected=false){const g=atlasEl('g',{class:'atlas-node '+kind+(selected?' selected':''),'data-atlas-node':ref,tabindex:'0',role:'button','aria-label':'فتح '+label,'aria-pressed':String(selected)},$('atlasNodes'));atlasEl('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:9},g);atlasText(g,label,x,y-(sub?7:0),'',kind==='root'?40:kind==='group'?26:25);if(sub)atlasText(g,sub,x,y+23,'sub',55);g.addEventListener('click',ev=>{ev.stopPropagation();atlasActivate(ref)});g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();atlasActivate(ref)}});return {x,y,w,h,ref}}
+function atlasWire(a,b,cls=''){const y1=a.y+a.h/2,y2=b.y-b.h/2,m=(y1+y2)/2;atlasEl('path',{d:'M '+a.x+' '+y1+' C '+a.x+' '+m+', '+b.x+' '+m+', '+b.x+' '+y2,class:'atlas-edge '+cls},$('atlasEdges'))}
+function atlasApply(){const g=$('atlasViewport');if(!g)return;g.setAttribute('transform','translate('+atlasState.tx+' '+atlasState.ty+') scale('+atlasState.scale+')');$('atlasZoom').textContent=Math.round(100*atlasState.scale)+'%'}
+function atlasFit(){const svg=$('atlasGraph');if(!svg)return;const box=svg.getBoundingClientRect(),w=Math.max(box.width,300),h=Math.max(box.height,300);atlasState.w=w;atlasState.h=h;svg.setAttribute('viewBox','0 0 '+w+' '+h);atlasState.scale=Math.max(.1,Math.min(1.15,(w-24)/atlasState.layoutW,(h-26)/atlasState.layoutH));atlasState.tx=(w-atlasState.layoutW*atlasState.scale)/2;atlasState.ty=(h-atlasState.layoutH*atlasState.scale)/2;atlasApply()}
+function atlasZoomBy(f,x=atlasState.w/2,y=atlasState.h/2){const s=atlasState.scale,ns=Math.min(3,Math.max(.1,s*f));atlasState.tx=x-(x-atlasState.tx)*ns/s;atlasState.ty=y-(y-atlasState.ty)*ns/s;atlasState.scale=ns;atlasApply()}
+function atlasDraw(fit=true){if(!$('atlasNodes'))return;$('atlasNodes').replaceChildren();$('atlasEdges').replaceChildren();const st=atlasState,boxes={};if(st.all){
+ const stride=260,width=8*stride+50,height=790;st.layoutW=width;st.layoutH=height;
+ boxes.root=atlasNode('root','نظام الفوترة والمعالجة المحاسبية',width/2,70,410,80,'root','دورات العمل والمعالجات المحاسبية');
+ groups.forEach((g,i)=>{const cx=width-155-i*stride,n=cases.filter(c=>c.group===g[0]);boxes[g[0]]=atlasNode(g[0],g[1],cx,218,236,80,'group',n.length+' معالجات',false);atlasWire(boxes.root,boxes[g[0]]);n.forEach((c,j)=>{const b=atlasNode(c.id,c.title,cx,330+j*94,236,75,'case'+(noEntry(c)?' noentry':policy(c)?' policy':''),code(c),false);const root=boxes[g[0]],bus=root.x+124;atlasEl('path',{d:'M '+(root.x+root.w/2)+' '+root.y+' H '+bus+' V '+b.y+' H '+(b.x+b.w/2),class:'atlas-edge secondary'},$('atlasEdges'));boxes[c.id]=b})});
+ }else{
+ st.layoutW=1260;const related=st.group?cases.filter(c=>c.group===st.group):[];const rows=Math.ceil(related.length/4);st.layoutH=st.selected?640+rows*111:st.group?455+rows*111:430;
+ boxes.root=atlasNode('root','نظام الفوترة والمعالجة المحاسبية',630,63,420,78,'root','اضغط لعرض دورات العمل');
+ groups.forEach((g,i)=>{const row=Math.floor(i/4),col=i%4,cx=1090-col*307,cy=192+row*116,n=cases.filter(c=>c.group===g[0]).length;boxes[g[0]]=atlasNode(g[0],g[1],cx,cy,266,78,'group',n+' معالجات'+(st.group===g[0]?' · فرع مفتوح':''),st.group===g[0]);atlasWire(boxes.root,boxes[g[0]],st.group===g[0]?'open':'')});
+ if(st.group){ related.forEach((c,i)=>{const cx=1090-(i%4)*307,cy=453+Math.floor(i/4)*111,b=atlasNode(c.id,c.title,cx,cy,266,85,'case'+(noEntry(c)?' noentry':policy(c)?' policy':''),code(c),st.selected===c.id);boxes[c.id]=b;atlasWire(boxes[st.group],b,st.selected===c.id?'open':'secondary')})}
+ if(st.selected&&boxes[st.selected]){const first=530+rows*111;atlasPhases.forEach((label,i)=>{const col=i%3,row=Math.floor(i/3),cx=1050-col*420,cy=first+row*96,b=atlasNode('stage:'+i,label,cx,cy,300,70,'stage','مرحلة '+(i+1),st.phase===i);boxes['stage:'+i]=b;atlasWire(i===0?boxes[st.selected]:boxes['stage:'+(i-1)],b,st.phase===i?'open':'secondary')});st.layoutH=first+155}
+ }
+ if(fit)atlasFit();else atlasApply();atlasDetails();atlasBoardLabel()}
+function atlasBoardLabel(){const st=atlasState;const c=byId(st.selected),g=groups.find(x=>x[0]===st.group);$('atlasBoardLabel').textContent=st.all?'جميع الفروع · '+cases.length+' معالجة':c?c.title:g?g[1]:'خريطة دورات العمل';$('atlasBoardCount').textContent=st.all?'8 دورات · 29 معالجة':g?cases.filter(c=>c.group===g[0]).length+' معالجات':'8 دورات'}
+function atlasActivate(ref){const st=atlasState;if(ref==='root'){Object.assign(st,{group:'',selected:'',phase:-1,all:false});atlasDraw();return}const g=groups.find(g=>g[0]===ref);if(g){const closing=st.group===ref&&!st.selected&&!st.all;Object.assign(st,{group:closing?'':ref,selected:'',phase:-1,all:false});atlasDraw();return}const c=byId(ref);if(c){Object.assign(st,{group:c.group,selected:c.id,phase:-1,all:false});atlasDraw();return}if(ref.startsWith('stage:')){st.phase=Number(ref.slice(6));atlasDraw(false)}}
+function atlasOpenAll(){Object.assign(atlasState,{group:'',selected:'',phase:-1,all:true});atlasDraw()}
+function atlasReset(){Object.assign(atlasState,{group:'',selected:'',phase:-1,all:false});$('atlasSearch').value='';$('atlasSearchResults').classList.remove('open');atlasDraw()}
+function atlasPhaseText(c,n){const no=noEntry(c),p=policy(c);switch(n){case 0:return c.source;case 1:return c.checks;case 2:return no?'لا ينشأ قيد في هذا الحدث.':p?'حسب سياسة الإقفال المعتمدة.':'من حـ/ '+c.debit+'\nإلى حـ/ '+c.credit;case 3:return no?'لا يوجد ترحيل لهذا الحدث.':p?'يتم الترحيل وفق قيود الإقفال المعتمدة.':'الحسابات المدينة: '+c.debit+'\nالحسابات الدائنة: '+c.credit;case 4:return no?'لا يتغير ميزان المراجعة لهذا الحدث وحده.':'يعرض الميزان أرصدة الأستاذ، وليس قيدًا إضافيًا.';case 5:return no?'لا أثر مالي مباشر لهذا الحدث وحده.':c.report;default:return ''}}
+const atlasBlock=(title,text,active=false)=>'<div class="atlas-detail-block '+(active?'active':'')+'"><b>'+e(title)+'</b><p style="white-space:pre-line">'+e(text)+'</p></div>';
+function atlasDetails(){const st=atlasState,g=groups.find(x=>x[0]===st.group),c=byId(st.selected);let html='';
+ if(c){html='<div class="atlas-detail-crumb">'+e(g[1])+' <span class="case-code">'+code(c)+'</span></div><h2>'+e(c.title)+'</h2>'+badge(...kind(c))+'<p style="margin-top:10px">'+e(c.explain)+'</p>'+atlasBlock('توقيت المعالجة',c.when)+'<table class="atlas-mini-journal"><thead><tr><th>الجانب</th><th>الحسابات</th></tr></thead><tbody><tr><td>مدين</td><td>'+e(c.debit)+'</td></tr><tr><td>دائن</td><td>'+e(c.credit)+'</td></tr></tbody></table>'+(st.phase>=0?atlasBlock(atlasPhases[st.phase],atlasPhaseText(c,st.phase),true):'')+atlasBlock('المستند الداعم',c.source)+atlasBlock('الرقابة قبل الترحيل',c.checks)+atlasBlock('أثر القوائم',noEntry(c)?'لا أثر مالي مباشر لهذا الحدث وحده.':c.report)+'<div class="actions">'+button('فتح بطاقة المعالجة','arrow','data-case="'+c.id+'"',true)+'<button class="btn" id="atlasCopy">نسخ المعالجة</button></div>'}
+ else if(g){const cs=cases.filter(c=>c.group===g[0]);html='<div class="atlas-detail-crumb">دورة العمل</div><h2>'+e(g[1])+'</h2><p>'+cs.length+' معالجات ضمن المرجع. اختر عقدة من المخطط أو من القائمة التالية.</p><div class="atlas-list">'+cs.map(c=>'<button class="atlas-group-case" data-atlas-jump="'+c.id+'"><span>'+e(c.title)+'<br><small class="case-code">'+code(c)+'</small></span>'+icon('arrow')+'</button>').join('')+'</div>'}
+ else{html='<div class="atlas-detail-crumb">مرجع النظام</div><h2>'+(st.all?'جميع فروع المخطط':'خريطة الإجراءات والقيود')+'</h2><p>اختر إحدى دورات العمل الثماني لإظهار المعالجات التابعة لها، ثم اختر معالجة لاستعراض سندها ومراحل الأثر المحاسبي.</p>'+atlasBlock('مسار المعالجة','المستند ← المراجعة والاعتماد ← اليومية ← الأستاذ ← ميزان المراجعة ← القوائم المالية.')+'<div class="atlas-list">'+groups.map(g=>'<button class="atlas-group-case" data-atlas-jump="'+g[0]+'"><span>'+e(g[1])+'</span>'+icon('arrow')+'</button>').join('')+'</div>'}
+ $('atlasDetails').innerHTML=html+'<div class="callout" style="margin-top:13px">عرض مرجعي تجريبي؛ لا يرحّل قيودًا مالية حقيقية.</div>';
+ $('atlasDetails').querySelectorAll('[data-atlas-jump]').forEach(b=>b.onclick=()=>atlasActivate(b.dataset.atlasJump));const copy=$('atlasCopy');if(copy&&c)copy.onclick=async()=>{const txt=c.title+'\nمدين: '+c.debit+'\nدائن: '+c.credit+'\nالمستند: '+c.source+'\nالرقابة: '+c.checks+'\nالأثر: '+c.report;try{await navigator.clipboard.writeText(txt);toast('تم نسخ المعالجة')}catch(err){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'تم نسخ المعالجة':'تعذّر النسخ التلقائي')}}}
+function atlasSearch(){const q=$('atlasSearch').value.trim(),p=$('atlasSearchResults');if(!q){p.classList.remove('open');return}const matches=cases.filter(c=>findMatch(c,q)),gs=groups.filter(g=>normalize(g[1]).includes(normalize(q)));p.innerHTML=[...gs.map(g=>'<button class="result" data-atlas-hit="'+g[0]+'"><strong>'+e(g[1])+'</strong><small class="muted" style="display:block">دورة العمل</small></button>'),...matches.slice(0,8).map(c=>'<button class="result" data-atlas-hit="'+c.id+'"><strong>'+e(c.title)+'</strong><small class="muted" style="display:block">'+code(c)+' · '+e(groupOf(c)[1])+'</small></button>')].join('')||'<div class="empty">لا توجد نتيجة مطابقة</div>';p.classList.add('open');p.querySelectorAll('[data-atlas-hit]').forEach(b=>b.onclick=()=>{$('atlasSearch').value='';p.classList.remove('open');atlasActivate(b.dataset.atlasHit)})}
+function atlas(){ $('content').innerHTML=head('مساحة العمل','المخطط المحاسبي التفاعلي','تتبّع ارتباط النظام بدورات العمل والمعالجات ومراحل الأثر.',button('سجل المعالجات','list','data-view="register"'))+'<section class="card atlas-card"><div class="atlas-toolbar"><div class="atlas-search">'+icon('search')+'<input id="atlasSearch" type="search" autocomplete="off" aria-label="بحث داخل المخطط" placeholder="ابحث عن دورة أو معالجة..."><div id="atlasSearchResults" class="atlas-search-pop"></div></div><button class="btn small" id="atlasExpand">'+icon('layers')+'فتح جميع الفروع</button><button class="btn small" id="atlasCollapse">'+icon('route')+'إغلاق الفروع</button><button class="btn small" id="atlasReset">'+icon('clock')+'إعادة الرسم</button><div class="atlas-tools"><button class="btn small" id="atlasZoomIn" aria-label="تكبير">+</button><span class="atlas-zoom-label" id="atlasZoom">100%</span><button class="btn small" id="atlasZoomOut" aria-label="تصغير">−</button><button class="btn small" id="atlasFit">ملاءمة</button></div></div><div class="atlas-grid"><section class="atlas-board" aria-label="مخطط المعالجات التفاعلي"><div class="atlas-board-head"><span id="atlasBoardLabel">خريطة دورات العمل</span><span class="badge-like" id="atlasBoardCount">8 دورات</span></div><svg id="atlasGraph" class="atlas-svg" role="group" aria-label="العقد والتفرعات المحاسبية" viewBox="0 0 1200 600" tabindex="0"><g id="atlasViewport"><g id="atlasEdges"></g><g id="atlasNodes"></g></g></svg><div class="atlas-hint"><span><i class="atlas-key group"></i>دورة عمل</span><span><i class="atlas-key"></i>معالجة</span><span><i class="atlas-key selected"></i>فرع محدد</span><span><i class="atlas-key none"></i>بلا قيد</span><span style="margin-inline-start:auto">اسحب الخريطة · عجلة الماوس للتكبير</span></div></section><aside class="atlas-details" aria-live="polite"><div class="atlas-details-content" id="atlasDetails"></div></aside></div></section>';
+ const svg=$('atlasGraph');$('atlasExpand').onclick=atlasOpenAll;$('atlasCollapse').onclick=atlasReset;$('atlasReset').onclick=atlasReset;$('atlasFit').onclick=atlasFit;$('atlasZoomIn').onclick=()=>atlasZoomBy(1.25);$('atlasZoomOut').onclick=()=>atlasZoomBy(.8);$('atlasSearch').oninput=atlasSearch;$('atlasSearch').onkeydown=ev=>{if(ev.key==='Escape')$('atlasSearchResults').classList.remove('open');if(ev.key==='Enter'){$('atlasSearchResults').querySelector('button')?.click();ev.preventDefault()}};
+ svg.addEventListener('pointerdown',ev=>{if(ev.target.closest('.atlas-node'))return;atlasState.drag={x:ev.clientX,y:ev.clientY,tx:atlasState.tx,ty:atlasState.ty};svg.setPointerCapture(ev.pointerId);svg.classList.add('dragging')});svg.addEventListener('pointermove',ev=>{const d=atlasState.drag;if(!d)return;atlasState.tx=d.tx+ev.clientX-d.x;atlasState.ty=d.ty+ev.clientY-d.y;atlasApply()});['pointerup','pointercancel','lostpointercapture'].forEach(n=>svg.addEventListener(n,()=>{atlasState.drag=null;svg.classList.remove('dragging')}));svg.addEventListener('wheel',ev=>{ev.preventDefault();const r=svg.getBoundingClientRect();atlasZoomBy(ev.deltaY<0?1.15:1/1.15,ev.clientX-r.left,ev.clientY-r.top)},{passive:false});atlasDraw()}
+window.addEventListener('resize',()=>{if(view==='atlas')atlasFit()});
+
+function render(scroll=true){nav();const labels={home:'نظرة عامة',cycles:'دورات العمل',atlas:'المخطط المحاسبي',register:'سجل المعالجات',review:'مركز المراجعة',lab:'مختبر التسوية',case:byId(caseId)?.title};$('crumb').innerHTML='<span>WAEM</span>'+icon('arrow')+'<b>'+e(labels[view]||'')+'</b>';if(view==='home')home();if(view==='cycles')cycles();if(view==='atlas')atlas();if(view==='register')register();if(view==='case')detail(byId(caseId));if(view==='review')reviewCenter();if(view==='lab')lab();if(scroll)window.scrollTo(0,0)}
+function go(v,id=''){view=v;if(v==='case'){caseId=id;activeStage=2}if(v==='register'&&!id){groupFilter='all';typeFilter='all';regQ=''}if(v==='review')reviewFilter='all';location.hash=v==='case'?'case/'+id:v==='register'&&groupFilter!=='all'?'register/'+groupFilter:v;render();closeMobile()}
+function syncHash(){const [v,id]=location.hash.slice(1).split('/');if(v==='case'&&byId(id)){view='case';caseId=id;activeStage=2}else if(navItems.some(x=>x[0]===v)){view=v;if(v==='register'&&id&&groups.some(g=>g[0]===id))groupFilter=id;else if(v==='register')groupFilter='all'}else view='home';render()}
+function showGroup(id){groupFilter=id;typeFilter='all';regQ='';go('register',id)}
+let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function csv(name,rows){const esc=x=>'"'+String(x??'').replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';const data='\uFEFF'+rows.map(r=>r.map(esc).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم تجهيز ملف التصدير')}
+function exportItems(items,rev=false){csv(rev?'WAEM_Review_DEMO.csv':'WAEM_Register_DEMO.csv',[['رمز','المعالجة','الدورة','نوع الحدث','المستند','مدين','دائن','المراجعة','الملاحظات'],...items.map(c=>[code(c),c.title,groupOf(c)[1],kind(c)[0],c.source,c.debit,c.credit,reviewStatus(c)==='ready'?'مراجَع تجريبيًا':reviewStatus(c)==='draft'?'قيد المراجعة':'غير مراجع',review(c).note])])}
+function closeMobile(){$('sidebar').classList.remove('open');$('overlay').classList.remove('open')}
+$('menu').innerHTML=icon('menu');$('searchicon').innerHTML=icon('search');$('menu').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('open')};$('overlay').onclick=closeMobile;
+$('globalSearch').oninput=()=>{const q=$('globalSearch').value.trim(),pop=$('searchResults');if(!q){pop.classList.remove('open');return}const hits=cases.filter(c=>findMatch(c,q));pop.innerHTML=hits.slice(0,7).map(c=>'<button class="result" data-case="'+c.id+'"><strong>'+e(c.title)+'</strong><small class="muted" style="display:block">'+code(c)+' · '+e(groupOf(c)[1])+'</small></button>').join('')+(hits.length?'':'<div class="empty">لا توجد نتيجة مطابقة</div>');pop.classList.add('open')};
+$('globalSearch').onkeydown=ev=>{if(ev.key==='Escape')$('searchResults').classList.remove('open');if(ev.key==='Enter'){$('searchResults').querySelector('button')?.click()}};
+document.addEventListener('click',ev=>{if(!ev.target.closest('#searchbox'))$('searchResults').classList.remove('open');if(!ev.target.closest('.atlas-search'))$('atlasSearchResults')?.classList.remove('open');const el=ev.target.closest('[data-case],[data-group],[data-view],[data-route],[data-stage],[data-action],[data-reviewfilter]');if(!el)return;
+if(el.dataset.case){$('globalSearch').value='';$('searchResults').classList.remove('open');go('case',el.dataset.case);return}
+if(el.dataset.group){showGroup(el.dataset.group);return}
+if(el.dataset.view){go(el.dataset.view);return}
+if(el.dataset.route!==undefined){activeRoute=+el.dataset.route;home();return}
+if(el.dataset.stage!==undefined){activeStage=+el.dataset.stage;document.querySelectorAll('.stage').forEach(b=>b.classList.toggle('active',+b.dataset.stage===activeStage));$('stagePanel').innerHTML=stagePanel(byId(caseId));return}
+if(el.dataset.reviewfilter){reviewFilter=el.dataset.reviewfilter;reviewCenter();return}
+switch(el.dataset.action){case 'resetLab':labValues={gross:'1150',fee:'30',deposit:'1120'};lab();break;case 'clearFilters':groupFilter='all';regQ='';typeFilter='all';register();nav();break;case 'export':exportItems(getFiltered());break;case 'exportReview':exportItems(cases,true);break;case 'exportCase':exportItems([byId(caseId)]);break;case 'print':window.print();break}
+});
+window.addEventListener('hashchange',()=>{const [v,id]=location.hash.slice(1).split('/');if(v===view&&(v==='case'?id===caseId:v==='register'?(id||'all')===groupFilter:true))return;syncHash()});syncHash();
+</script></body></html>
