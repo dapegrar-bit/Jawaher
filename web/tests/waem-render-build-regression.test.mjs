@@ -11,9 +11,10 @@ test('treatments filter declares k and p used in predicate',()=>{
  assert.match(sector,/Object\.entries\(treatmentPresets\)\.filter\(\(\[k,p\]\)=>/);
  assert.doesNotMatch(sector,/Object\.entries\(treatmentPresets\)\.filter\(\(\[,p\]\)=>/);
 });
-test('diagrams entry and embedded page remain included',()=>{
+test('native diagrams navigation survives and redundant top shortcut is removed',()=>{
  assert.match(page,/key:'waem-diagrams'/);
- assert.match(page,/id="waem-diagrams-entry-v33"/);
- assert.match(page,/waem-illustrative-diagrams\/index\.html/);
- assert.ok(existsSync(resolve(here,'../public/waem-illustrative-diagrams/index.html')));
+ assert.match(page,/title:'مركز المخططات والمعالجات المحاسبية'/);
+ assert.doesNotMatch(page,/id="waem-diagrams-entry-v33"/);
+ assert.match(page,/tab==='waem-atlas'&&<JawaherFinancialFlows/);
+ assert.doesNotMatch(page,/<iframe/);
 });
