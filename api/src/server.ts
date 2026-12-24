@@ -153,7 +153,7 @@ class JawaherService {
   }
   async companies(req:Request) {
     const user=await this.who(req);
-    const q=await this.db.pool.query(`SELECT c.id,c.name,c.currency,c.logo_data,m.role FROM companies c
+    const q=await this.db.pool.query(`SELECT c.id,c.name,c.currency,to_jsonb(c)->>'logo_data' AS logo_data,m.role FROM companies c
       JOIN memberships m ON m.company_id=c.id WHERE m.user_id=$1 ORDER BY c.created_at`,[user.id]);
     return q.rows;
   }
@@ -324,7 +324,7 @@ class JawaherService {
       await this.db.pool.query(`UPDATE companies SET name=COALESCE($2,name),logo_data=CASE WHEN $3::boolean THEN $4 ELSE logo_data END WHERE id=$1`,[cid,name,changeLogo,logoData??null]);
       await this.db.pool.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'company.identity.updated',$1)",[cid,user.id]);
     }
-    const company=(await this.db.pool.query('SELECT id,name,currency,logo_data FROM companies WHERE id=$1',[cid])).rows[0];
+    const company=(await this.db.pool.query('SELECT id,name,currency,to_jsonb(companies)->>'logo_data' AS logo_data FROM companies WHERE id=$1',[cid])).rows[0];
     return {company,passwordChanged:changePassword};
   }
   async academy(req:Request,cid:string){const {user}=await this.allow(req,cid);const [d,a]=await Promise.all([this.db.pool.query('SELECT station,answers FROM academy_drafts WHERE company_id=$1 AND user_id=$2',[cid,user.id]),this.db.pool.query('SELECT id,station,answers,score,trainee,created_at FROM academy_attempts WHERE company_id=$1 AND user_id=$2 ORDER BY created_at DESC,id DESC',[cid,user.id])]);return {drafts:d.rows,attempts:a.rows};}
