@@ -1,6 +1,5 @@
 'use client';
 import AccountingTrace from './AccountingTrace';
-import NativeAccountingAtlas from './NativeAccountingAtlas';
 import JawaherFinancialFlows,{FLOW_VIEWS} from './JawaherFinancialFlows';
 import WaemCompanion from './WaemCompanion';
 import WaemFollowups from './WaemFollowups';
@@ -24,7 +23,7 @@ import {CrystalDashboard,ThemePicker,NewsCenter,InvoiceStudio} from './Crystal';
 import CommerceWorkspace from './commerce';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
-type Company = {id:string;name:string;currency:string;role:string;logo_data?:string|null};
+type Company = {id:string;name:string;currency:string;role:string};
 type Account = {id:string;code:string;name:string;kind:string;active:boolean;postable:boolean};
 type Period = {id:string;title:string;starts_on:string;ends_on:string;status:string};
 type Journal = {id:string;entry_date:string;memo:string;status:string;total:string;created_at:string};
@@ -38,15 +37,15 @@ const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{mini
 const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
-  {key:'waem-diagrams',icon:'📘',label:'مركز المعالجات المالية',detail:'المخططات والمعالجات المحاسبية الأصلية داخل ميزان جواهر'},
-  ...FLOW_VIEWS.filter(v=>v.id!=='overview').map(v=>({key:('jf-'+v.id) as Tab,icon:v.icon,label:v.title,detail:'الشرح التفاعلي للمعالجات ضمن ميزان جواهر'})),
-  {key:'waem-atlas',icon:'🧭',label:'أطلس القيود التفاعلي',detail:'أطلس أصلي داخل الصفحة، يوضح التفرعات وأثر القيود والتقارير'},
+  {key:'waem-diagrams',icon:'◇',label:'مركز المعالجات المالية',detail:'المخططات والمعالجات المحاسبية الأصلية داخل ميزان جواهر'},
+  ...FLOW_VIEWS.map(v=>({key:('jf-'+v.id) as Tab,icon:v.icon,label:v.title,detail:'الشرح التفاعلي للمعالجات ضمن ميزان جواهر'})),
+  {key:'waem-atlas',icon:'✺',label:'أطلس القيود التفاعلي',detail:'مربعات وأسهم متحركة؛ افتحي كل قيد وتفرعاته وأثره في التقارير'},
   {key:'waem-followups',icon:'⇄',label:'مركز المتابعة العامة والموافقات والدفع',detail:'قائمة شاملة: عروض وعقود وفواتير البيع والشراء ومسار الدفع وموافقات العملاء'},
   {key:'accounting-trace',icon:'⇣',label:'رحلة المعالجات واليومية الأمريكية',detail:'مخطط القيود وتتبّعها إلى الأستاذ والميزان والقوائم'},
-  {key:'waem-innovations',icon:'✨',label:'40 ابتكارًا',detail:'أفكار التطوير المالي وحالتها الفعلية'},
-  {key:'waem-scope',icon:'🧩',label:'فهرس 158 عملية',detail:'المتطلبات ومخططات القسم 22'},
+  {key:'waem-innovations',icon:'✧',label:'وائم | 40 ابتكارًا',detail:'أفكار التطوير المالي وحالتها الفعلية'},
+  {key:'waem-scope',icon:'▦',label:'وائم | فهرس 158 عملية',detail:'المتطلبات ومخططات القسم 22'},
   {key:'waem-financial-hub',icon:'◈',label:'وائم | البوابة المالية',detail:'منتجات وباقات واشتراكات حقيقية'},
-  {key:'waem-operations',icon:'🗂️',label:'خريطة 32 وحدة',detail:'الفهرس التشغيلي ونقاط الدخول وحالة التنفيذ'},
+  {key:'waem-operations',icon:'◈',label:'وائم | خريطة 32 وحدة',detail:'الفهرس التشغيلي ونقاط الدخول وحالة التنفيذ'},
   {key:'professional-quotes',icon:'▤',label:'عروض وائم والعقود',detail:'عروض فنية ومالية بإصدارات معتمدة'},
   {key:'sector-settings',icon:'⚙',label:'القطاع والسياسات المحاسبية',detail:'إعداد نشاط المنشأة والمعايير'},
   {key:'sector-chart',icon:'▦',label:'أدلة الحسابات القطاعية',detail:'قوالب وتخصيص'},
@@ -84,7 +83,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
-const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['waem-innovations','waem-scope','waem-operations','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['waem-innovations','waem-scope','waem-operations','dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-overview','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -105,10 +104,8 @@ export default function Home(){
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState(''),[displayName,setDisplayName]=useState('');
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [companies,setCompanies]=useState<Company[]>([]),[company,setCompany]=useState<Company|null>(null),[tab,setTab]=useState<Tab>('dashboard');
-  const [companyLogo,setCompanyLogo]=useState('');
   const [sector,setSector]=useState('services');
   useEffect(()=>{let live=true;setSector('services');if(company)request(`/companies/${company.id}/sector-settings`).then(s=>{if(live)setSector(s.sector)}).catch(()=>{});return ()=>{live=false};},[company?.id]);
-  useEffect(()=>{setCompanyLogo(company?.logo_data||'');},[company?.id,company?.logo_data]);
   const [registrationSector,setRegistrationSector]=useState('services');
   const [ledgerAccount,setLedgerAccount]=useState('');
   const go=(k:string)=>{if(NAV.some(n=>n.key===k)){setTab(k as Tab);setNotice('');}};
@@ -211,22 +208,23 @@ export default function Home(){
     </form></div><footer className="auth-credit">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
   </div>;
   return <div className="app-shell">
-    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol jawaher-brand-logo">{companyLogo?<img src={companyLogo} alt="شعار المنشأة"/>:'◈'}</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
+    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">◈</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
-      {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">{companyLogo?<img src={companyLogo} alt="شعار المنشأة"/>:'◈'}</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
+      {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">◈</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
+      <button type="button" id="waem-diagrams-entry-v33" onClick={()=>{setTab('waem-diagrams');setNotice('');window.location.hash='waem-diagrams';}} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,width:'100%',margin:'12px 0',padding:'14px 12px',border:'1px solid #bca06a',borderRadius:12,background:'linear-gradient(120deg,#24584d,#183b39)',color:'#fff',fontFamily:'inherit',fontSize:14,fontWeight:700,textAlign:'right',cursor:'pointer',boxShadow:'0 6px 15px rgba(0,0,0,.14)'}} aria-label="افتحي مركز المخططات التوضيحية التفاعلية"><span>◇ &nbsp; مركز المعالجات المالية</span><span style={{fontSize:10,color:'#e8d29a'}}>صفحات مباشرة</span></button>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
-      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${['waem-diagrams','jf-map'].includes(n.key)?'nav-link-finance-map':''} ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
+      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
     <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><button className="account-identity" onClick={()=>go('profile')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
-      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div></div>
+      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
       
       {company&&tab.startsWith('sector-')&&<SectorFinance key={company.id+tab} mode={tab.slice(7)} cid={company.id} role={company.role} accounts={accounts} companies={companies} request={request} refresh={()=>refresh(company.id)} onCompanies={fetchCompanies} onSettings={s=>setSector(s.sector)} go={go}/>}
       {company&&(tab==='news'||tab==='news-admin')&&<NewsCenter key={company.id+tab} cid={company.id} owner={company.role==='owner'} admin={tab==='news-admin'&&company.role==='owner'} go={go} request={request}/>}
       {company&&tab==='waem-followups'&&<WaemFollowups key={company.id} cid={company.id} role={company.role} go={go}/>}
-      {company&&tab.startsWith('jf-')&&tab!=='jf-map'&&tab!=='jf-overview'&&<JawaherFinancialFlows key={company.id+tab} view={tab.slice(3)} companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
-      {company&&['waem-diagrams','waem-atlas','jf-map'].includes(tab)&&<NativeAccountingAtlas companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
+      {company&&(tab==='waem-diagrams'||tab.startsWith('jf-'))&&<JawaherFinancialFlows key={company.id+tab} view={tab==='waem-diagrams'?'overview':tab.slice(3)} companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
+      {company&&tab==='waem-atlas'&&<section className="panel" style={{padding:8}}><p style={{padding:'4px 14px',fontSize:12,color:'#667'}}>الأطلس التفاعلي تعليمي؛ لعرض القيود الفعلية راجعي رحلة المعالجات واليومية الأمريكية.</p><iframe title="أطلس وائم التفاعلي للقيود" src="/waem-accounting-atlas/index.html" style={{width:'100%',height:'80vh',minHeight:640,border:0,borderRadius:12}}/></section>}
       {company&&tab==='accounting-trace'&&<AccountingTrace cid={company.id} go={go}/>}
       {company&&tab==='waem-innovations'&&<WaemInnovations/>}
       {company&&tab==='waem-scope'&&<WaemScopeCatalog/>}
@@ -234,9 +232,9 @@ export default function Home(){
       {company&&tab==='waem-operations'&&<WaemOperations go={go}/>}
       {company&&tab==='professional-quotes'&&<ProfessionalQuotes key={company.id} cid={company.id} role={company.role}/>}
       {company&&tab==='invoice-demo'&&<InvoiceStudio key={company.id} cid={company.id} go={go}/>}
-      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--modules"><div><strong>جديد: مركز نظام وائم المالي</strong><p>استعرضي جميع الوحدات الـ32 وحددي الوظائف المتاحة والناقصة، ثم انتقلي مباشرة إلى الشاشة الفعلية.</p></div><button type="button" className="primary" onClick={()=>go('waem-operations')}>افتحي خريطة وائم ←</button></div>}
-      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--processing"><div><strong>مركز المعالجات المالية</strong><p>مركز مرئي للمعالجات المحاسبية، وعرض مسارات القيود والمراجعة ومختبر التسوية.</p></div><button type="button" className="primary" onClick={()=>go('waem-diagrams')}>فتح مركز المعالجات المالية ←</button></div>}
-      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--followups"><div><strong>جديد: مركز المتابعة والموافقات والدفع</strong><p>متابعة عروض الأسعار والعقود والفواتير وطلبات الدفع مع سجل الخطوات وروابط رد العميل.</p></div><button type="button" className="primary" onClick={()=>go('waem-followups')}>فتح مركز المتابعة ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>جديد: مركز نظام وائم المالي</strong><p>استعرضي جميع الوحدات الـ32 وحددي الوظائف المتاحة والناقصة، ثم انتقلي مباشرة إلى الشاشة الفعلية.</p></div><button type="button" className="primary" onClick={()=>go('waem-operations')}>افتحي خريطة وائم ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>مركز المعالجات المالية</strong><p>مركز مرئي للمعالجات المحاسبية، وعرض مسارات القيود والمراجعة ومختبر التسوية.</p></div><button type="button" className="primary" onClick={()=>go('waem-diagrams')}>فتح مركز المعالجات المالية ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>جديد: مركز المتابعة والموافقات والدفع</strong><p>متابعة عروض الأسعار والعقود والفواتير وطلبات الدفع مع سجل الخطوات وروابط رد العميل.</p></div><button type="button" className="primary" onClick={()=>go('waem-followups')}>فتح مركز المتابعة ←</button></div>}
       {tab==='dashboard'&&<CrystalDashboard journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/>}
       {company&&tab==='dashboard'&&<TeamBoard key={company.id} cid={company.id} role={company.role} dashboard={tab==='dashboard'} request={request} go={go}/>}
       {company&&tab==='universe'&&<Universe go={go} cid={company.id}/>}
@@ -244,7 +242,7 @@ export default function Home(){
       {company&&tab==='intelligence'&&<Intelligence key={company.id} journals={journals} trial={trial} go={go}/>}
       {tab==='reports'&&<><CrystalDashboard chartsOnly journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/><ReportsHub go={go}/></>}
       {company&&tab==='academy'&&<Academy key={company.id+':'+user.id} go={go} cid={company.id} trainee={user.display_name||''}/>}
-      {company&&tab==='profile'&&<AccountProfile key={user.id} user={user} role={company.role} company={company.name} companyId={company.id} companyLogo={companyLogo} onCompanyChange={(name,logo)=>{setCompany(old=>old?{...old,name}:old);setCompanies(old=>old.map(c=>c.id===company.id?{...c,name,logo_data:typeof logo==='string'?logo:c.logo_data}:c));if(typeof logo==='string')setCompanyLogo(logo);}} save={setUser}/>}
+      {tab==='profile'&&<AccountProfile key={user.id} user={user} role={company?.role||''} company={company?.name||''} save={setUser}/>}
       {tab==='guide'&&<PlatformGuide go={go}/>}
       {company&&tab==='agent-admin'&&(company.role==='owner'||user.platformAdmin? <AgentAdmin key={company.id} cid={company.id}/>:<p>هذه الصفحة للمالك أو مدير المنصة فقط.</p>)}
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
