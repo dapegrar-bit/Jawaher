@@ -1,0 +1,99 @@
+/* Jawaher Mizan — consistent content layout (v4.2)
+   Presentation-only refinements. Does not change forms, handlers, routes or accounting data.
+   Keep after globals.css so these explicit rules override older legacy layouts. */
+@media screen {
+  .app-shell, .app-shell .content, .app-shell .main-content { min-width: 0; }
+  .app-shell .main-content { width: 100%; max-width: 1500px; padding: clamp(16px, 2.3vw, 34px); margin-inline: auto; }
+  .app-shell .main-content > :is(section,div,article) { max-width: 100%; min-width: 0; }
+  .app-shell .page-intro { margin-block: 0 22px; padding: clamp(16px, 2vw, 24px) 0; gap: 16px; align-items: center; }
+  .app-shell .page-intro h1 { font-size: clamp(22px, 2.5vw, 32px); line-height: 1.45; overflow-wrap: anywhere; }
+  .app-shell .page-intro p { max-width: 850px; line-height: 1.8; }
+  .app-shell .panel,
+  .app-shell .crystal-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .app-shell .panel.full-panel { min-height: 0; padding-bottom: clamp(18px, 2vw, 30px); }
+  .app-shell .panel.full-panel > .panel-heading { padding: 20px clamp(16px,2vw,28px); gap: 12px; }
+  .app-shell .panel.full-panel > .panel-heading h2,
+  .app-shell .panel.full-panel > .panel-heading h3 { line-height: 1.5; margin: 0 0 6px; }
+  .app-shell .panel.full-panel > .panel-heading p { font-size: 13px; line-height: 1.9; }
+  .app-shell .panel.full-panel > :is(p,h4,form,fieldset,.sector-grid,.sector-table,.waem-note,.waem-stats,.waem-search,.waem-layout,.waem-details,.waem-category,.waem-cards) { margin-inline: clamp(16px,2vw,28px); }
+  .app-shell .panel.full-panel > p { line-height: 1.95; }
+  .app-shell .panel.full-panel > form { padding-block: 18px; }
+  .app-shell .panel.full-panel form { min-width: 0; }
+  .app-shell .panel.full-panel form > :is(p,h4) { line-height: 1.9; }
+  .app-shell .panel.full-panel form > .primary { margin-block: 14px 8px; }
+  .app-shell .panel.full-panel .field { min-width: 0; }
+  .app-shell .main-content :is(.panel,.crystal-card,.commerce-form,.report-filters,.waem-layout) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+    box-sizing: border-box; min-width: 0; max-width: 100%; border-radius: 10px; min-height: 42px;
+  }
+  .app-shell .main-content textarea { resize: vertical; overflow-wrap: anywhere; }
+  .app-shell .main-content :is(button,.primary,.secondary) { font-family: inherit; }
+  .app-shell .main-content :is(.panel,.crystal-card,.commerce-form,.waem-map) button { max-width: 100%; line-height: 1.6; }
+  .app-shell .main-content :is(.form-actions,.commerce-actions,.crystal-actions,.waem-toolbar,.jf-toolbar) { flex-wrap: wrap; gap: 10px; }
+  .app-shell .main-content :is(.table-wrap,.sector-table,.commerce-table,.waem-table) { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .app-shell .main-content :is(.table-wrap,.sector-table) :is(th,td) { line-height: 1.8; vertical-align: middle; }
+  .app-shell .main-content :is(.table-wrap,.sector-table) table { border-collapse: collapse; }
+  .app-shell .main-content :is(.table-wrap,.sector-table) tbody tr:hover { background: #f4f9f6; }
+
+  /* Form with multiple accounting treatment choices: visually distinct action grid. */
+  .app-shell .sector-finance .sector-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:12px; align-items:stretch; margin-block:16px 20px; }
+  .app-shell .sector-finance .sector-grid > * { min-width:0; }
+  .app-shell .sector-finance .sector-grid .field { display:flex; flex-direction:column; gap:7px; width:100%; }
+  .app-shell .sector-finance .sector-grid .field :is(input,select) { width:100%; }
+  .app-shell .sector-finance .sector-tile { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; text-align:start; gap:6px; min-height:64px; padding:13px 15px; border:1px solid #d6e5dc; background:#f9fcfa; color:#194a3c; border-radius:12px; font-weight:600; cursor:pointer; line-height:1.8; }
+  .app-shell .sector-finance .sector-tile.selected { background:#e9f5ee; border-color:#2e8466; outline:2px solid #2e8466; outline-offset:-2px; }
+  .app-shell .sector-finance :is(h4,.sector-category) { color:#164936; margin-block:20px 10px; }
+  .app-shell .sector-finance > p:first-of-type { padding:14px 16px; background:#f6faf7; border-inline-start:3px solid #9d8759; border-radius:10px; }
+  .app-shell .sector-finance form > label:has(input[type="checkbox"]) { display:flex; flex-direction:row; gap:10px; justify-content:flex-start; align-items:center; width:100%; padding:11px 14px; border:1px solid #e1e9e4; background:#fafcfb; border-radius:10px; margin-block:8px; text-align:start; }
+  .app-shell .sector-finance form > label input[type="checkbox"] { width:19px!important; height:19px!important; min-height:0!important; flex:0 0 auto; accent-color:#1a674d; margin:0; }
+  .app-shell .sector-finance .sector-table { border:1px solid #e1e9e4; border-radius:12px; overflow-x:auto; }
+  .app-shell .sector-finance .sector-table :is(th,td) { padding:13px 15px; }
+  .app-shell .sector-finance .sector-table th { background:#f2f8f4; color:#164936; }
+  .app-shell .sector-finance .sector-message { border-radius:9px; }
+  .app-shell .sector-finance form > button:not(.primary):not(.text-action) { padding:9px 14px; border:1px solid #c7ded0; border-radius:9px; background:#f2f8f4; color:#164936; }
+
+  /* Operations roadmap: responsive cards with one compact side detail panel. */
+  .app-shell .waem-map .waem-note { padding:14px 17px; border:1px solid #e6d6b9; background:#fffcf4; border-radius:12px; line-height:1.85; }
+  .app-shell .waem-map .waem-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-block:18px 20px; }
+  .app-shell .waem-map .waem-stats > div { min-width:0; padding:17px; border-radius:14px; border:1px solid #dbe7df; background:#fff; }
+  .app-shell .waem-map .waem-stats b { display:block; font-size:27px; color:#174a39; }
+  .app-shell .waem-map .waem-stats span { color:#526f60; line-height:1.8; }
+  .app-shell .waem-map .waem-search { display:flex; flex-direction:column; align-items:stretch; gap:8px; font-weight:700; color:#24583e; margin-block:16px 20px; }
+  .app-shell .waem-map .waem-search input { width:100%; min-height:44px; padding:10px 14px; border:1px solid #cbded2; border-radius:11px; background:#fff; }
+  .app-shell .waem-map .waem-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(255px,300px); gap:18px; align-items:start; }
+  .app-shell .waem-map .waem-layout > div { min-width:0; }
+  .app-shell .waem-map .waem-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:12px; }
+  .app-shell .waem-map .waem-unit { min-width:0; min-height:124px; border:1px solid #d9e7df; background:#fff; color:#174535; padding:16px; border-radius:13px; text-align:start; line-height:1.6; }
+  .app-shell .waem-map .waem-unit.selected { border-color:#237357; background:#eff8f2; outline:2px solid #237357; outline-offset:-2px; }
+  .app-shell .waem-map .waem-unit-id { background:#e5f0e8; color:#235d45; }
+  .app-shell .waem-map .waem-category { font-size:17px; color:#164936; margin-block:22px 12px; }
+  .app-shell .waem-map .waem-details { position:sticky;top:94px; padding:20px; margin:0; border:1px solid #d9e7df; background:#f9fcfa; border-radius:15px; }
+  .app-shell .waem-map .waem-details p { margin-block:12px; line-height:1.95; }
+
+  /* Cohesive form/summary and report tiles across accounting and operational pages. */
+  .app-shell .main-content :is(.jf-grid,.jf-stats,.stat-grid,.commerce-grid,.zatca-tiles,.crystal-tiles) > * { min-width:0; }
+  .app-shell .main-content :is(.jf-grid,.jf-stats,.stat-grid,.commerce-grid,.zatca-tiles,.crystal-tiles) { max-width:100%; }
+  .app-shell .main-content .jf-two > *,
+  .app-shell .main-content .atlas-layout > *,
+  .app-shell .main-content .crystal-chart-grid > * { min-width:0; }
+  .app-shell .main-content .jf-details dd { overflow-wrap:anywhere; }
+  .app-shell .main-content .report-filters label { min-width:min(200px,100%); }
+  .app-shell .main-content .report-filters { align-items:end; }
+  .app-shell .main-content .form-row,
+  .app-shell .main-content .inline-form { max-width:100%; }
+  .app-shell .main-content .crystal-card { padding:clamp(16px,2vw,25px); }
+}
+@media screen and (max-width:1100px){
+  .app-shell .waem-map .waem-layout { grid-template-columns:1fr; }
+  .app-shell .waem-map .waem-details { position:static; }
+  .app-shell .sector-finance .sector-grid { grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)); }
+}
+@media screen and (max-width:720px){
+  .app-shell .main-content { padding:16px 12px 26px; }
+  .app-shell .page-intro { padding-block:14px; }
+  .app-shell .panel.full-panel > :is(p,h4,form,fieldset,.sector-grid,.sector-table,.waem-note,.waem-stats,.waem-search,.waem-layout) { margin-inline:14px; }
+  .app-shell .waem-map .waem-stats { grid-template-columns:1fr; }
+  .app-shell .waem-map .waem-cards { grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); }
+  .app-shell .sector-finance .sector-grid { grid-template-columns:1fr; }
+  .app-shell .panel.full-panel .journal-form { margin-inline:14px; padding:14px; }
+  .app-shell .panel.full-panel :is(.table-wrap,.sector-table) { max-width:calc(100% - 28px); }
+}
