@@ -105,10 +105,8 @@ export default function Home(){
   const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[companyName,setCompanyName]=useState(''),[displayName,setDisplayName]=useState('');
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [companies,setCompanies]=useState<Company[]>([]),[company,setCompany]=useState<Company|null>(null),[tab,setTab]=useState<Tab>('dashboard');
-  const [companyLogo,setCompanyLogo]=useState('');
   const [sector,setSector]=useState('services');
   useEffect(()=>{let live=true;setSector('services');if(company)request(`/companies/${company.id}/sector-settings`).then(s=>{if(live)setSector(s.sector)}).catch(()=>{});return ()=>{live=false};},[company?.id]);
-  useEffect(()=>{if(typeof window!=='undefined'&&company?.id)setCompanyLogo(localStorage.getItem('jawaher-logo:'+company.id)||'');else setCompanyLogo('');},[company?.id]);
   const [registrationSector,setRegistrationSector]=useState('services');
   const [ledgerAccount,setLedgerAccount]=useState('');
   const go=(k:string)=>{if(NAV.some(n=>n.key===k)){setTab(k as Tab);setNotice('');}};
@@ -189,7 +187,7 @@ export default function Home(){
   if(loading)return <div className="loading-screen">جارٍ تهيئة ميزان جواهر...</div>;
   if(!user)return <div className="auth-page">
     <div className="auth-side">
-      <div className="brand mark"><span className="brand-symbol">◈</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
+      <div className="brand mark"><span className="brand-symbol"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="auth-message"><div className="art-orbit"><img src="/ledger.png" alt="مجسم لدفتر الحسابات والأعمدة المالية"/></div><h1>ميزان <em>جواهر</em></h1>
       <p>لا نكتفي بحساب أموالك… بل نساعدك على صناعة مستقبلها.</p>
       <div className="auth-features"><span>القيود اليومية</span><span>مذكرة الفريق</span><span>أكاديمية جواهر</span></div></div>
@@ -211,16 +209,16 @@ export default function Home(){
     </form></div><footer className="auth-credit">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
   </div>;
   return <div className="app-shell">
-    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">◈</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
+    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
-      {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">{companyLogo?<img src={companyLogo} alt="شعار المنشأة"/>:'◈'}</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
+      {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
       <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
     <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><button className="account-identity" onClick={()=>go('profile')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
-      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
+      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div></div>
       
       {company&&tab.startsWith('sector-')&&<SectorFinance key={company.id+tab} mode={tab.slice(7)} cid={company.id} role={company.role} accounts={accounts} companies={companies} request={request} refresh={()=>refresh(company.id)} onCompanies={fetchCompanies} onSettings={s=>setSector(s.sector)} go={go}/>}
       {company&&(tab==='news'||tab==='news-admin')&&<NewsCenter key={company.id+tab} cid={company.id} owner={company.role==='owner'} admin={tab==='news-admin'&&company.role==='owner'} go={go} request={request}/>}
@@ -244,7 +242,7 @@ export default function Home(){
       {company&&tab==='intelligence'&&<Intelligence key={company.id} journals={journals} trial={trial} go={go}/>}
       {tab==='reports'&&<><CrystalDashboard chartsOnly journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/><ReportsHub go={go}/></>}
       {company&&tab==='academy'&&<Academy key={company.id+':'+user.id} go={go} cid={company.id} trainee={user.display_name||''}/>}
-      {company&&tab==='profile'&&<AccountProfile key={user.id} user={user} role={company.role} company={company.name} companyId={company.id} companyLogo={companyLogo} onCompanyChange={(name,logo)=>{setCompany(old=>old?{...old,name}:old);setCompanies(old=>old.map(c=>c.id===company.id?{...c,name}:c));if(typeof logo==='string')setCompanyLogo(logo);}} save={setUser}/>}
+      {company&&tab==='profile'&&<AccountProfile key={user.id} user={user} role={company.role} company={company.name} companyId={company.id} onCompanyChange={name=>{setCompany(old=>old?{...old,name}:old);setCompanies(old=>old.map(c=>c.id===company.id?{...c,name}:c));}} save={setUser}/>}
       {tab==='guide'&&<PlatformGuide go={go}/>}
       {company&&tab==='agent-admin'&&(company.role==='owner'||user.platformAdmin? <AgentAdmin key={company.id} cid={company.id}/>:<p>هذه الصفحة للمالك أو مدير المنصة فقط.</p>)}
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
