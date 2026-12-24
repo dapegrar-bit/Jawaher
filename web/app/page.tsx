@@ -39,7 +39,7 @@ const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'waem-diagrams',icon:'📘',label:'مركز المعالجات المالية',detail:'المخططات والمعالجات المحاسبية الأصلية داخل ميزان جواهر'},
-  ...FLOW_VIEWS.map(v=>({key:('jf-'+v.id) as Tab,icon:v.icon,label:v.title,detail:'الشرح التفاعلي للمعالجات ضمن ميزان جواهر'})),
+  ...FLOW_VIEWS.filter(v=>v.id!=='overview').map(v=>({key:('jf-'+v.id) as Tab,icon:v.icon,label:v.title,detail:'الشرح التفاعلي للمعالجات ضمن ميزان جواهر'})),
   {key:'waem-atlas',icon:'🧭',label:'أطلس القيود التفاعلي',detail:'أطلس أصلي داخل الصفحة، يوضح التفرعات وأثر القيود والتقارير'},
   {key:'waem-followups',icon:'⇄',label:'مركز المتابعة العامة والموافقات والدفع',detail:'قائمة شاملة: عروض وعقود وفواتير البيع والشراء ومسار الدفع وموافقات العملاء'},
   {key:'accounting-trace',icon:'⇣',label:'رحلة المعالجات واليومية الأمريكية',detail:'مخطط القيود وتتبّعها إلى الأستاذ والميزان والقوائم'},
@@ -84,7 +84,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
-const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-overview','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['waem-innovations','waem-scope','waem-operations','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['waem-innovations','waem-scope','waem-operations','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -225,8 +225,8 @@ export default function Home(){
       {company&&tab.startsWith('sector-')&&<SectorFinance key={company.id+tab} mode={tab.slice(7)} cid={company.id} role={company.role} accounts={accounts} companies={companies} request={request} refresh={()=>refresh(company.id)} onCompanies={fetchCompanies} onSettings={s=>setSector(s.sector)} go={go}/>}
       {company&&(tab==='news'||tab==='news-admin')&&<NewsCenter key={company.id+tab} cid={company.id} owner={company.role==='owner'} admin={tab==='news-admin'&&company.role==='owner'} go={go} request={request}/>}
       {company&&tab==='waem-followups'&&<WaemFollowups key={company.id} cid={company.id} role={company.role} go={go}/>}
-      {company&&(tab==='waem-diagrams'||tab.startsWith('jf-'))&&<JawaherFinancialFlows key={company.id+tab} view={tab==='waem-diagrams'?'overview':tab.slice(3)} companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
-      {company&&tab==='waem-atlas'&&<NativeAccountingAtlas companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
+      {company&&tab.startsWith('jf-')&&tab!=='jf-map'&&tab!=='jf-overview'&&<JawaherFinancialFlows key={company.id+tab} view={tab.slice(3)} companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
+      {company&&['waem-diagrams','waem-atlas','jf-map'].includes(tab)&&<NativeAccountingAtlas companyName={company.name} userName={user?.display_name||'مستخدم ميزان جواهر'}/>}
       {company&&tab==='accounting-trace'&&<AccountingTrace cid={company.id} go={go}/>}
       {company&&tab==='waem-innovations'&&<WaemInnovations/>}
       {company&&tab==='waem-scope'&&<WaemScopeCatalog/>}

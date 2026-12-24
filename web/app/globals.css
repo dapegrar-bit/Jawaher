@@ -346,3 +346,49 @@ button:disabled,input:disabled,select:disabled,textarea:disabled {opacity:.5;cur
 .waem-bot-caption{font-size:11px;color:#0d544f;font-weight:900;letter-spacing:.25px;margin-top:4px}
 .waem-bot-preview{border-radius:16px 16px 6px 16px}
 @media screen and (max-width:980px){.atlas-layout{grid-template-columns:1fr}.atlas-detail-grid{grid-template-columns:1fr}.atlas-nodes{grid-template-columns:1fr}.atlas-orb{display:none}}
+/* Atlas native page: original interactive graph, no iframe and no duplicate sidebar */
+.jawaher-atlas{--ja-node-bg:#133f38;--ja-border:#4b8879;width:100%;font-family:var(--pc-font,Tahoma,Arial,sans-serif);color:#f0faf6;background:radial-gradient(ellipse at 24% 18%,#1b5149 0%,transparent 48%),radial-gradient(ellipse at 75% 76%,#17392f 0%,transparent 47%),#0a2824;border-radius:18px;overflow:hidden;border:1px solid #396d5e;box-shadow:0 16px 42px #18423a16}
+.jawaher-atlas *{box-sizing:border-box}.jawaher-atlas button,.jawaher-atlas input{font-family:inherit;font-size:13px}
+.ja-header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #3b7365;background:#0c352ece;flex-wrap:wrap}.ja-brand{display:flex;gap:12px;align-items:center}.ja-brand strong{display:block;font-size:20px;color:#fff}.ja-brand small{display:block;color:#d0e4dc;font-size:12px;margin-top:4px}.ja-symbol{font-size:32px;color:#dfc48e;text-shadow:0 0 16px #ead59e66}.ja-tag{border:1px solid #b8a070;color:#f8e4ad;border-radius:100px;padding:8px 12px;font-size:11px}
+.ja-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:13px 16px;border-bottom:1px solid #3b7365;background:#103e36}.ja-toolbar button{background:#19493e;color:#eaf8f2;border:1px solid #648777;border-radius:9px;padding:9px 12px;cursor:pointer;min-height:39px}.ja-toolbar button:hover,.ja-toolbar button:focus-visible{border-color:#e8c88f;background:#276b54}.ja-search{flex:1 1 230px;display:flex;align-items:center;gap:9px;border:1px solid #6b9687;border-radius:10px;padding:0 10px;background:#0b332e;color:#efd59d;min-height:40px}.ja-search input{background:none!important;color:#fff!important;border:0!important;outline:0!important;box-shadow:none!important;width:100%;min-width:0;min-height:36px!important}.ja-search input::placeholder{color:#c7dcd5!important}
+.ja-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,335px);min-height:640px}.ja-graph{position:relative;overflow:hidden;min-width:0;min-height:640px;background-image:radial-gradient(#7cbb9b45 .9px,transparent 1px);background-size:22px 22px}.ja-graph svg{display:block;width:100%;height:640px;touch-action:none;cursor:grab;user-select:none}.ja-graph svg:active{cursor:grabbing}.ja-watermark{position:absolute;top:14px;right:16px;color:#a8cfba;font-size:11px;pointer-events:none}.ja-hint{position:absolute;bottom:10px;right:10px;left:10px;width:max-content;max-width:calc(100% - 20px);margin:0;background:#0a2d25db;color:#d5e8dc;border:1px solid #4a7a62;border-radius:8px;padding:7px 10px;font-size:11px;pointer-events:none;line-height:1.7}.ja-edge{stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:7 8;animation:ja-flow 3s linear infinite;opacity:.85}.ja-paused .ja-edge{animation-play-state:paused}.ja-node rect{stroke-width:1.7;transition:stroke-width .2s,filter .2s}.ja-node:hover rect,.ja-node:focus-visible rect,.ja-node.ja-selected rect{stroke-width:3;filter:drop-shadow(0 0 12px currentColor)}.ja-node text{font-family:var(--pc-font,Tahoma,Arial,sans-serif);pointer-events:none}.ja-node{outline:none}@keyframes ja-flow{to{stroke-dashoffset:-60}}
+.ja-details{padding:20px 17px;max-height:640px;overflow:auto;background:#0f352e;border-inline-start:1px solid #3b7365;color:#fff;min-width:0}.ja-eyebrow{color:#e5c78b;font-size:11px;font-weight:700}.ja-details h2{font-size:19px;color:#fff;line-height:1.55;margin:8px 0 12px}.ja-details p{font-size:12px;line-height:1.9;color:#d2e4dc}.ja-info{border-inline-start:3px solid #e5c78b;background:#244c3b;border-radius:9px;padding:11px;font-size:11px;color:#f5e5bf;line-height:1.8;margin:12px 0}.ja-detailstep{background:#19473b;border:1px solid #547b68;border-radius:11px;padding:12px;margin:11px 0}.ja-detailstep b{display:block;color:#f4dfa8;font-size:12px}.ja-detailstep p{margin:6px 0 0;color:#e3efe9}.ja-phase{border-color:#ead196}.ja-details table{width:100%;border-collapse:collapse;font-size:12px;min-width:0!important;background:#19473b;margin:13px 0}.ja-details table td,.ja-details table th{font-size:12px!important;white-space:normal!important;border-bottom:1px solid #50745e;padding:10px 8px;color:#eef7f3;text-align:right}.ja-details table th{color:#f4dba6}.ja-trail{font-size:11px;color:#d5e8bc;line-height:2}.ja-details>button{border:1px solid #82b79e;border-radius:9px;background:#285e4b;color:#fff;padding:10px 13px;cursor:pointer;margin:12px 0}.ja-meta{border-top:1px solid #547b68;margin-top:16px;padding-top:12px;color:#c4d9cc;font-size:11px;line-height:1.9}.ja-footer{padding:12px 17px;color:#cedbd3;font-size:11px;border-top:1px solid #3b7365;background:#0c352e}
+@media(max-width:1000px){.ja-body{grid-template-columns:1fr}.ja-details{max-height:none;border-inline-start:0;border-top:1px solid #3b7365}.ja-graph,.ja-graph svg{min-height:530px;height:530px}}
+@media(prefers-reduced-motion:reduce){.ja-edge{animation:none!important}.ja-node rect{transition:none}}
+
+/* Restore original Jawaher template spacing and organization; preserve latest typography */
+:root{--jawaher-classic-bg:#f6f8f7;--jawaher-classic-card:#fff;--jawaher-classic-border:#dce8e2;--jawaher-classic-accent:#176b58}
+html body:has(.app-shell){font-family:var(--pc-font,Tahoma,Arial,sans-serif);background:var(--jawaher-classic-bg)}
+.app-shell .sidebar{background:linear-gradient(168deg,#104532,#0f3c30 70%,#103b33);color:#f1faf5}
+.app-shell .sidebar .nav-link{color:#e6f2eb;border-radius:10px}.app-shell .sidebar .nav-link:hover,.app-shell .sidebar .nav-link.active{background:#1e674b;color:#fff}
+.app-shell .sidebar .nav-icon{background:#ffffff0d;color:#edf8f1;border-radius:9px}
+.app-shell .sidebar .sidebar-label{color:#c5dcbf}
+.app-shell .topbar{background:#fff;border-bottom:1px solid #e5eae6;border-radius:0 0 15px 15px}
+.app-shell .page-intro{background:transparent;border:0;box-shadow:none}
+.app-shell .panel,.app-shell .crystal-card,.app-shell .stat-card:not(.featured){background:#fff;border:1px solid var(--jawaher-classic-border);border-radius:16px;box-shadow:0 4px 20px #143e4607}
+.app-shell .main-content{max-width:1500px;margin-inline:auto;width:100%}
+
+/* Shared layout fix for the orange marked content and comparable documents/forms. */
+.app-shell .panel.full-panel{min-width:0;overflow:hidden;padding-bottom:15px}
+.app-shell .panel.full-panel>.panel-heading{padding:22px 24px;display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.app-shell .panel.full-panel>p.helptext{margin:12px 24px;font-size:13px;line-height:1.9;white-space:normal}
+.app-shell .panel.full-panel>.form-actions{padding:12px 24px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.app-shell .panel.full-panel>.form-actions button,.app-shell .panel.full-panel .table-wrap button,.app-shell .panel.full-panel .form-actions button{padding:9px 13px;min-height:37px;background:#f7fbf9;color:#145b46;border:1px solid #c9ddd1;border-radius:9px;font:inherit;font-weight:600;white-space:normal;cursor:pointer}
+.app-shell .panel.full-panel>.form-actions button:hover,.app-shell .panel.full-panel .table-wrap button:hover{background:#e4f2eb}
+.app-shell .panel.full-panel .journal-form{margin:16px 24px;padding:22px;border:1px solid var(--jawaher-classic-border);border-radius:16px;background:#fcfefd;min-width:0}
+.app-shell .panel.full-panel .journal-form h3{margin:0 0 16px}
+.app-shell .panel.full-panel .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end;margin:16px 24px}
+.app-shell .panel.full-panel .journal-form>.form-row{margin:16px 0}
+.app-shell .panel.full-panel label{display:flex;flex-direction:column;gap:7px;text-align:right;min-width:0;font-weight:600;font-size:13px}
+.app-shell .panel.full-panel label input,.app-shell .panel.full-panel label select,.app-shell .panel.full-panel label textarea{display:block;max-width:100%;width:100%;min-height:43px;padding:10px 12px;border-radius:10px;border:1px solid #cddbd4;background:#fff;color:#203c35;font-size:14px}
+.app-shell .panel.full-panel label textarea{min-height:88px;resize:vertical}
+.app-shell .panel.full-panel .journal-form>label{display:flex;flex-direction:column;gap:8px}
+.app-shell .panel.full-panel>.table-wrap,.app-shell .panel.full-panel>.report-filters{margin:12px 24px;max-width:calc(100% - 48px)}
+.app-shell .panel.full-panel .table-wrap{overflow:auto;overscroll-behavior-x:contain;border:1px solid #e2eae6;border-radius:12px}
+.app-shell .panel.full-panel .table-wrap table{width:100%;border-collapse:collapse;min-width:800px;table-layout:auto}
+.app-shell .panel.full-panel .table-wrap th,.app-shell .panel.full-panel .table-wrap td{padding:13px 12px;text-align:right;vertical-align:middle;overflow-wrap:anywhere}
+.app-shell .panel.full-panel .table-wrap thead{background:#f2f7f3}
+.app-shell .panel.full-panel .table-wrap .form-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
+.app-shell .panel.full-panel .journal-form>button.primary{margin-top:12px}
+.app-shell .panel.full-panel>p[role=status]{margin-inline:24px}
+@media(max-width:680px){.app-shell .panel.full-panel>.panel-heading,.app-shell .panel.full-panel>.form-actions{padding-inline:14px}.app-shell .panel.full-panel>.form-row,.app-shell .panel.full-panel .journal-form{margin-inline:14px}.app-shell .panel.full-panel>.table-wrap{margin:12px 14px;max-width:calc(100% - 28px)}.app-shell .panel.full-panel .form-row{grid-template-columns:1fr}}
