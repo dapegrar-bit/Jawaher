@@ -392,3 +392,29 @@ html body:has(.app-shell){font-family:var(--pc-font,Tahoma,Arial,sans-serif);bac
 .app-shell .panel.full-panel .journal-form>button.primary{margin-top:12px}
 .app-shell .panel.full-panel>p[role=status]{margin-inline:24px}
 @media(max-width:680px){.app-shell .panel.full-panel>.panel-heading,.app-shell .panel.full-panel>.form-actions{padding-inline:14px}.app-shell .panel.full-panel>.form-row,.app-shell .panel.full-panel .journal-form{margin-inline:14px}.app-shell .panel.full-panel>.table-wrap{margin:12px 14px;max-width:calc(100% - 28px)}.app-shell .panel.full-panel .form-row{grid-template-columns:1fr}}
+
+/* 3.8 — unify graph menu entry with financial center entry; preserve all other links */
+.app-shell .sidebar .nav-link-finance-map{display:flex;align-items:center;min-height:45px;border:1px solid #ffffff16;border-radius:10px;background:rgba(255,255,255,.045);padding:10px 12px;gap:12px}
+.app-shell .sidebar .nav-link-finance-map .nav-icon{width:27px;height:27px;display:grid;place-items:center;background:#ffffff16;color:#e9f5ec;border-radius:9px;flex-shrink:0}
+.app-shell .sidebar .nav-link-finance-map:hover,.app-shell .sidebar .nav-link-finance-map.active{background:#1e674b;border-color:#ffffff35;color:white;box-shadow:inset -3px 0 #a4c9a9}
+/* Keep the original graph, its arrows and nodes fully within the available page width. */
+.jawaher-atlas .ja-body{min-width:0;width:100%;grid-template-columns:minmax(0,1fr) minmax(270px,32%)}
+.jawaher-atlas .ja-graph{min-width:0;max-width:100%;overflow:hidden}
+.jawaher-atlas .ja-graph svg{width:100%;max-width:100%;height:auto;aspect-ratio:1300 / 720;min-height:520px;display:block}
+@media(max-width:1050px){.jawaher-atlas .ja-body{grid-template-columns:1fr}.jawaher-atlas .ja-graph svg{min-height:500px;height:550px}.jawaher-atlas .ja-details{max-height:none}}
+
+/* JAWAHER v4.0 — only requested brand mark / dashboard cards corrections. */
+.header-mark{display:none!important}
+.sidebar-brand .jawaher-brand-logo{overflow:hidden;flex-shrink:0;display:grid;place-items:center}
+.sidebar-brand .jawaher-brand-logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
+.waem-home-banner{background:linear-gradient(120deg,#0d4936 0%,#176b52 52%,#397a5c 100%)!important;border:1px solid rgba(216,190,129,.38);box-shadow:0 12px 28px rgba(13,73,54,.12);border-radius:16px;color:#fff}
+.waem-home-banner:nth-of-type(3n+2){background:linear-gradient(120deg,#11483b 0%,#266b5e 54%,#6c916b 100%)!important}
+.waem-home-banner:nth-of-type(3n){background:linear-gradient(120deg,#133e32 0%,#1f604d 48%,#8d8050 100%)!important}
+.waem-home-banner strong{font-size:16px;line-height:1.7}
+.waem-home-banner p{line-height:1.9;color:#e7f4ed!important}
+.waem-home-banner .primary{background:#fffdf7!important;border:1px solid rgba(255,255,255,.85)!important;color:#155341!important;border-radius:10px;padding:11px 18px;white-space:normal}
+@media(max-width:720px){.waem-home-banner{padding:16px;align-items:stretch}.waem-home-banner .primary{width:100%}}
+
+.waem-home-banner--modules{background:linear-gradient(120deg,#0b4734,#1d6b50 50%,#509275)!important}
+.waem-home-banner--processing{background:linear-gradient(120deg,#104533,#256854 52%,#6b916c)!important}
+.waem-home-banner--followups{background:linear-gradient(120deg,#123f31,#216047 55%,#968256)!important}

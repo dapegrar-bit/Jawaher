@@ -24,7 +24,7 @@ import {CrystalDashboard,ThemePicker,NewsCenter,InvoiceStudio} from './Crystal';
 import CommerceWorkspace from './commerce';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
-type Company = {id:string;name:string;currency:string;role:string};
+type Company = {id:string;name:string;currency:string;role:string;logo_data?:string|null};
 type Account = {id:string;code:string;name:string;kind:string;active:boolean;postable:boolean};
 type Period = {id:string;title:string;starts_on:string;ends_on:string;status:string};
 type Journal = {id:string;entry_date:string;memo:string;status:string;total:string;created_at:string};
@@ -108,7 +108,7 @@ export default function Home(){
   const [companyLogo,setCompanyLogo]=useState('');
   const [sector,setSector]=useState('services');
   useEffect(()=>{let live=true;setSector('services');if(company)request(`/companies/${company.id}/sector-settings`).then(s=>{if(live)setSector(s.sector)}).catch(()=>{});return ()=>{live=false};},[company?.id]);
-  useEffect(()=>{if(typeof window!=='undefined'&&company?.id)setCompanyLogo(localStorage.getItem('jawaher-logo:'+company.id)||'');else setCompanyLogo('');},[company?.id]);
+  useEffect(()=>{setCompanyLogo(company?.logo_data||'');},[company?.id,company?.logo_data]);
   const [registrationSector,setRegistrationSector]=useState('services');
   const [ledgerAccount,setLedgerAccount]=useState('');
   const go=(k:string)=>{if(NAV.some(n=>n.key===k)){setTab(k as Tab);setNotice('');}};
@@ -211,16 +211,16 @@ export default function Home(){
     </form></div><footer className="auth-credit">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
   </div>;
   return <div className="app-shell">
-    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol">◈</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
+    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol jawaher-brand-logo">{companyLogo?<img src={companyLogo} alt="شعار المنشأة"/>:'◈'}</span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
       {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo">{companyLogo?<img src={companyLogo} alt="شعار المنشأة"/>:'◈'}</div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
-      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
+      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${['waem-diagrams','jf-map'].includes(n.key)?'nav-link-finance-map':''} ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
     <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><button className="account-identity" onClick={()=>go('profile')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button></div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
-      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div><div className="header-mark">◈</div></div>
+      <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div></div>
       
       {company&&tab.startsWith('sector-')&&<SectorFinance key={company.id+tab} mode={tab.slice(7)} cid={company.id} role={company.role} accounts={accounts} companies={companies} request={request} refresh={()=>refresh(company.id)} onCompanies={fetchCompanies} onSettings={s=>setSector(s.sector)} go={go}/>}
       {company&&(tab==='news'||tab==='news-admin')&&<NewsCenter key={company.id+tab} cid={company.id} owner={company.role==='owner'} admin={tab==='news-admin'&&company.role==='owner'} go={go} request={request}/>}
@@ -234,9 +234,9 @@ export default function Home(){
       {company&&tab==='waem-operations'&&<WaemOperations go={go}/>}
       {company&&tab==='professional-quotes'&&<ProfessionalQuotes key={company.id} cid={company.id} role={company.role}/>}
       {company&&tab==='invoice-demo'&&<InvoiceStudio key={company.id} cid={company.id} go={go}/>}
-      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>جديد: مركز نظام وائم المالي</strong><p>استعرضي جميع الوحدات الـ32 وحددي الوظائف المتاحة والناقصة، ثم انتقلي مباشرة إلى الشاشة الفعلية.</p></div><button type="button" className="primary" onClick={()=>go('waem-operations')}>افتحي خريطة وائم ←</button></div>}
-      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>مركز المعالجات المالية</strong><p>مركز مرئي للمعالجات المحاسبية، وعرض مسارات القيود والمراجعة ومختبر التسوية.</p></div><button type="button" className="primary" onClick={()=>go('waem-diagrams')}>فتح مركز المعالجات المالية ←</button></div>}
-      {tab==='dashboard'&&<div className="waem-home-banner"><div><strong>جديد: مركز المتابعة والموافقات والدفع</strong><p>متابعة عروض الأسعار والعقود والفواتير وطلبات الدفع مع سجل الخطوات وروابط رد العميل.</p></div><button type="button" className="primary" onClick={()=>go('waem-followups')}>فتح مركز المتابعة ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--modules"><div><strong>جديد: مركز نظام وائم المالي</strong><p>استعرضي جميع الوحدات الـ32 وحددي الوظائف المتاحة والناقصة، ثم انتقلي مباشرة إلى الشاشة الفعلية.</p></div><button type="button" className="primary" onClick={()=>go('waem-operations')}>افتحي خريطة وائم ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--processing"><div><strong>مركز المعالجات المالية</strong><p>مركز مرئي للمعالجات المحاسبية، وعرض مسارات القيود والمراجعة ومختبر التسوية.</p></div><button type="button" className="primary" onClick={()=>go('waem-diagrams')}>فتح مركز المعالجات المالية ←</button></div>}
+      {tab==='dashboard'&&<div className="waem-home-banner waem-home-banner--followups"><div><strong>جديد: مركز المتابعة والموافقات والدفع</strong><p>متابعة عروض الأسعار والعقود والفواتير وطلبات الدفع مع سجل الخطوات وروابط رد العميل.</p></div><button type="button" className="primary" onClick={()=>go('waem-followups')}>فتح مركز المتابعة ←</button></div>}
       {tab==='dashboard'&&<CrystalDashboard journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/>}
       {company&&tab==='dashboard'&&<TeamBoard key={company.id} cid={company.id} role={company.role} dashboard={tab==='dashboard'} request={request} go={go}/>}
       {company&&tab==='universe'&&<Universe go={go} cid={company.id}/>}
@@ -244,7 +244,7 @@ export default function Home(){
       {company&&tab==='intelligence'&&<Intelligence key={company.id} journals={journals} trial={trial} go={go}/>}
       {tab==='reports'&&<><CrystalDashboard chartsOnly journals={journals} stats={dashboard} go={go} owner={company?.role==='owner'}/><ReportsHub go={go}/></>}
       {company&&tab==='academy'&&<Academy key={company.id+':'+user.id} go={go} cid={company.id} trainee={user.display_name||''}/>}
-      {company&&tab==='profile'&&<AccountProfile key={user.id} user={user} role={company.role} company={company.name} companyId={company.id} companyLogo={companyLogo} onCompanyChange={(name,logo)=>{setCompany(old=>old?{...old,name}:old);setCompanies(old=>old.map(c=>c.id===company.id?{...c,name}:c));if(typeof logo==='string')setCompanyLogo(logo);}} save={setUser}/>}
+      {company&&tab==='profile'&&<AccountProfile key={user.id} user={user} role={company.role} company={company.name} companyId={company.id} companyLogo={companyLogo} onCompanyChange={(name,logo)=>{setCompany(old=>old?{...old,name}:old);setCompanies(old=>old.map(c=>c.id===company.id?{...c,name,logo_data:typeof logo==='string'?logo:c.logo_data}:c));if(typeof logo==='string')setCompanyLogo(logo);}} save={setUser}/>}
       {tab==='guide'&&<PlatformGuide go={go}/>}
       {company&&tab==='agent-admin'&&(company.role==='owner'||user.platformAdmin? <AgentAdmin key={company.id} cid={company.id}/>:<p>هذه الصفحة للمالك أو مدير المنصة فقط.</p>)}
       {notice&&<div className={`notice ${notice.includes('تم ')?'success':'error'}`} role="status"><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}

@@ -20,7 +20,7 @@ export default function NativeAccountingAtlas({companyName,userName}:{companyNam
  const chosen=entries.find(c=>c.id===selectedId)||null;
  const selectedGroup=groups.find(g=>g.id===openGroup)||null;
  const graph=useMemo(()=>{
-   const nodes:Node[]=[{id:'root',title:'ميزان جواهر | نظام الفوترة والمعالجة المحاسبية',subtitle:'انقري لعرض دورات العمل',x:650,y:100,width:405,height:88,stroke:colors.cyan,kind:'root'}];const edges:Edge[]=[];
+   const nodes:Node[]=[{id:'root',title:'◈',subtitle:'',x:650,y:100,width:405,height:88,stroke:colors.cyan,kind:'root'}];const edges:Edge[]=[];
    groups.forEach((g,i)=>{const n:Node={id:g.id,title:`${g.icon} ${g.label}`,subtitle:g.id===openGroup?'فرع مفتوح • انقري للإغلاق':'انقري لفتح القيود',x:185+(i%4)*310,y:280+Math.floor(i/4)*190,width:250,height:78,stroke:colors[g.tone]||colors.teal,kind:'group'};nodes.push(n);edges.push({from:'root',to:g.id,color:n.stroke})});
    if(openGroup){const related=entries.filter(c=>c.group===openGroup);related.forEach((c,i)=>{const n:Node={id:c.id,title:c.title,subtitle:c.id===selectedId?'عرض مراحل القيد':'انقري لفتح المعالجة',x:185+(i%4)*310,y:680+Math.floor(i/4)*138,width:265,height:86,stroke:colors[selectedGroup?.tone||'teal']||colors.teal,kind:'entry'};nodes.push(n);edges.push({from:openGroup,to:c.id,color:n.stroke})});
      if(chosen){const y0=810+Math.ceil(related.length/4)*138;steps.forEach((st,i)=>{const n:Node={id:'stage:'+st.id,title:st.title,subtitle:phase===st.id?'التفاصيل معروضة':'افتحي شرح المرحلة',x:185+(i%3)*465,y:y0+Math.floor(i/3)*170,width:300,height:84,stroke:colors.teal,kind:'phase'};nodes.push(n);edges.push({from:i?'stage:'+steps[i-1].id:chosen.id,to:n.id,color:colors.teal})})}

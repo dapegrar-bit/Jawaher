@@ -153,7 +153,7 @@ class JawaherService {
   }
   async companies(req:Request) {
     const user=await this.who(req);
-    const q=await this.db.pool.query(`SELECT c.id,c.name,c.currency,m.role FROM companies c
+    const q=await this.db.pool.query(`SELECT c.id,c.name,c.currency,c.logo_data,m.role FROM companies c
       JOIN memberships m ON m.company_id=c.id WHERE m.user_id=$1 ORDER BY c.created_at`,[user.id]);
     return q.rows;
   }
@@ -289,7 +289,44 @@ class JawaherService {
   }
   private platformAdmin(id:string){return (process.env.PLATFORM_ADMIN_USER_IDS||'').split(',').map(x=>x.trim()).includes(id);}
   async updateProfile(req:Request,b:any){const u=await this.who(req);const name=nonempty(b?.displayName,'الاسم',120);const title=optionalStr(b?.jobTitle,120);await this.db.pool.query('UPDATE app_users SET display_name=$1,job_title=$2 WHERE id=$3',[name,title,u.id]);return {...u,display_name:name,job_title:title};}
-  async updateCompanyIdentity(req:Request,cid:string,b:any){const {user,role}=await this.allow(req,cid,true);const wantsCompanyName=Object.prototype.hasOwnProperty.call(b||{},'companyName');const wantsPassword=!!((b&&b.currentPassword)||(b&&b.newPassword));if(wantsCompanyName){ensure(role==='owner','تعديل اسم المؤسسة متاح لمالك المنشأة فقط');const companyName=nonempty(b?.companyName,'اسم المؤسسة',180);await this.db.pool.query('UPDATE companies SET name=$1 WHERE id=$2',[companyName,cid]);}let passwordChanged=false;if(wantsPassword){const currentPassword=nonempty(b?.currentPassword,'كلمة المرور الحالية',128);const newPassword=nonempty(b?.newPassword,'كلمة المرور الجديدة',128);ensure(newPassword.length>=12,'كلمة المرور الجديدة يجب ألا تقل عن 12 حرفًا');const found=await this.db.pool.query('SELECT password_hash FROM app_users WHERE id=$1',[user.id]);ensure(found.rowCount&&await this.verifyPassword(currentPassword,found.rows[0].password_hash),'كلمة المرور الحالية غير صحيحة');await this.db.pool.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[await this.hashPassword(newPassword),user.id]);passwordChanged=true;}const company=(await this.db.pool.query('SELECT id,name,currency FROM companies WHERE id=$1',[cid])).rows[0];return {company,passwordChanged};}
+  async updateCompanyIdentity(req:Request,cid:string,b:any){
+    const {user,role}=await this.allow(req,cid);
+    const changeName=Object.prototype.hasOwnProperty.call(b||{},'companyName');
+    const changeLogo=Object.prototype.hasOwnProperty.call(b||{},'logoData');
+    const changePassword=!!(b?.currentPassword||b?.newPassword);
+    let logoData:string|null|undefined;
+    if(changeName||changeLogo)ensure(role==='owner','تعديل هوية المنشأة متاح لمالك المنشأة فقط');
+    if(changeLogo){
+      if(b.logoData===null||b.logoData==='')logoData=null;
+      else{
+        ensure(typeof b.logoData==='string','ملف الشعار غير صالح');
+        const match=b.logoData.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+        ensure(!!match&&b.logoData.length<=350000,'الشعار يجب أن يكون PNG أو JPEG أو WebP وبحجم أقل من 256 كيلوبايت');
+        const bytes=Buffer.from(match[2],'base64');
+        ensure(bytes.length<=262144&&bytes.length>0,'حجم الشعار غير صالح');
+        const png=bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'));
+        const jpeg=bytes.subarray(0,3).equals(Buffer.from('ffd8ff','hex'));
+        const webp=bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP';
+        ensure(match[1]==='png'?png:match[1]==='jpeg'?jpeg:webp,'محتوى الشعار لا يطابق نوع الصورة');
+        logoData=b.logoData;
+      }
+    }
+    if(changePassword){
+      const currentPassword=nonempty(b.currentPassword,'كلمة المرور الحالية',128);
+      const newPassword=nonempty(b.newPassword,'كلمة المرور الجديدة',128);
+      ensure(newPassword.length>=12,'كلمة المرور الجديدة يجب ألا تقل عن 12 حرفًا');
+      const found=await this.db.pool.query('SELECT password_hash FROM app_users WHERE id=$1',[user.id]);
+      ensure(found.rowCount&&await this.verifyPassword(currentPassword,found.rows[0].password_hash),'كلمة المرور الحالية غير صحيحة');
+      await this.db.pool.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[await this.hashPassword(newPassword),user.id]);
+    }
+    if(changeName||changeLogo){
+      const name=changeName?nonempty(b.companyName,'اسم المؤسسة',180):null;
+      await this.db.pool.query(`UPDATE companies SET name=COALESCE($2,name),logo_data=CASE WHEN $3::boolean THEN $4 ELSE logo_data END WHERE id=$1`,[cid,name,changeLogo,logoData??null]);
+      await this.db.pool.query("INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,'company.identity.updated',$1)",[cid,user.id]);
+    }
+    const company=(await this.db.pool.query('SELECT id,name,currency,logo_data FROM companies WHERE id=$1',[cid])).rows[0];
+    return {company,passwordChanged:changePassword};
+  }
   async academy(req:Request,cid:string){const {user}=await this.allow(req,cid);const [d,a]=await Promise.all([this.db.pool.query('SELECT station,answers FROM academy_drafts WHERE company_id=$1 AND user_id=$2',[cid,user.id]),this.db.pool.query('SELECT id,station,answers,score,trainee,created_at FROM academy_attempts WHERE company_id=$1 AND user_id=$2 ORDER BY created_at DESC,id DESC',[cid,user.id])]);return {drafts:d.rows,attempts:a.rows};}
   async academyAction(req:Request,cid:string,b:any){const {user}=await this.allow(req,cid);const station=b?.station;ensure(Number.isInteger(station)&&station>=0&&station<courses.length,'المحطة غير صالحة');const course=courses[station];const action=b?.action;ensure(['draft','submit','retake'].includes(action),'الإجراء غير صالح');const answers=action==='retake'?{}:b?.answers;ensure(answers&&typeof answers==='object'&&!Array.isArray(answers)&&Object.entries(answers).every(([k,v])=>/^[0-2]$/.test(k)&&Number.isInteger(v)&&Number(v)>=0&&Number(v)<=2),'الإجابات غير صالحة');
     if(action==='submit')ensure(Object.keys(answers).length===course.questions.length,'أجب عن جميع الأسئلة');
