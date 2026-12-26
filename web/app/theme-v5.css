@@ -48,3 +48,37 @@ html body .app-shell .sidebar .nav-link.active{background:#fff;color:var(--g8);b
 html body .app-shell .sidebar .nav-link.active .nav-icon{background:var(--g8);color:var(--goldl)}
 html body .app-shell .sidebar .nav-link:not(.active):hover{border-radius:999px}
 }
+
+/* ===== تحديث v5.1: تغطية المكونات الجديدة وربط الخط والرموز ===== */
+@media screen {
+html body{font-family:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif;background:var(--bg5)}
+html body :is(button,input,select,textarea){font-family:inherit}
+/* مركز المعالجات المالية والأطلس */
+html body .app-shell .jf-workspace{font-family:inherit;color:var(--g8)}
+html body .app-shell :is(.jf-group,.jf-detail,.jf-lab,.jf-review,.jf-note,.jf-info){background:#fff;border:1px solid var(--line5);border-radius:6px 20px 6px 20px;box-shadow:0 10px 26px #0f3c300b}
+html body .app-shell .jf-group:hover{border-color:var(--g7);background:#f1f8f4}
+html body .app-shell .jf-stats{gap:1px;background:var(--line5);border:1px solid var(--line5);border-radius:20px;overflow:hidden}
+html body .app-shell .jf-stats>*{background:#fff;border:0;border-radius:0}
+html body .app-shell :is(.jf-title-row,.jf-section-heading) :is(h1,h2,h3){font-family:var(--head)}
+html body .app-shell .jf-toolbar :is(input,select,button){border-radius:999px}
+html body .app-shell .jf-stage-num{background:var(--g8);color:var(--goldl)}
+html body .app-shell .jawaher-atlas .ja-header{background:var(--g9);border-bottom:3px solid var(--goldl);border-radius:6px 20px 0 0}
+html body .app-shell .ja-tag{border-color:var(--goldl);color:var(--goldl)}
+/* مساعد وائم العائم */
+html body .waem-bot-panel{border:1px solid var(--line5);border-radius:6px 22px 6px 22px;box-shadow:0 18px 44px #0f3c3026}
+html body .waem-bot-go{background:var(--g8);color:#fff;border-radius:999px}
+/* حالة وشارات */
+html body .app-shell .status{border-radius:999px;font-weight:600}
+html body .app-shell .env-label{background:#fbf3d6;color:var(--gold5)}
+html body .app-shell .eyebrow{color:var(--gold5)}
+/* الجداول خارج المحتوى الرئيسي */
+html body .app-shell .table-wrap{border:1px solid var(--line5);border-radius:14px;overflow:auto}
+html body .app-shell .table-wrap table{border-collapse:collapse;width:100%}
+}
+@media screen and (max-width:700px){
+html body .app-shell .topbar{border-radius:20px;margin:8px}
+html body .app-shell .stat-grid{grid-template-columns:1fr 1fr}
+html body .app-shell .jf-stats{grid-template-columns:1fr 1fr}
+html body .app-shell .page-intro{border-radius:20px 6px 20px 6px}
+}
+@media (prefers-reduced-motion:reduce){html body *{transition:none!important;animation:none!important}}

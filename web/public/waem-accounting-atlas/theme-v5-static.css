@@ -1,0 +1,11 @@
+/* ثيم v5 للصفحات الثابتة: نفس رموز الواجهة الرئيسية (app/theme-v5.css) */
+@import url('https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root{--g9:#0f3c30;--g8:#104532;--g7:#176b58;--line5:#dce8e2;--bg5:#f6f8f7;--gold5:#946c01;--goldl:#f9e49b;--navy:#104532;--navy2:#0f3c30;--teal:#176b58;--green:#176b58;--mint:#e4f2eb;--bg:#f6f8f7;--line:#dce8e2}
+html body{font-family:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif;background:var(--bg5)}
+html body :is(h1,h2,h3,.brand b){font-family:'Readex Pro','IBM Plex Sans Arabic',Tahoma,sans-serif;letter-spacing:0}
+html body :is(button,input,select,textarea){font-family:inherit}
+html body :is(header,.hero,.topbar){border-bottom:3px solid var(--goldl)}
+html body :is(button,a):focus-visible{outline:3px solid var(--gold5);outline-offset:2px}
+html body :is(.card,.panel,section>article){border-color:var(--line5)}
+html body thead th{background:var(--g8);color:#fff}
+@media (prefers-reduced-motion:reduce){html body *{transition:none!important;animation:none!important}}
