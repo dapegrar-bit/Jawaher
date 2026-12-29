@@ -3,6 +3,7 @@ import './globals.css';
 import './layout-refinement-v4-2.css';
 import './theme-v5.css';
 import './shell-v6.css';
+import './theme-ai-v7.css';
 export const metadata: Metadata = {
   title:'ميزان جواهر | الذكاء المالي واتخاذ القرار',
   description:'ميزان جواهر لإدارة حسابات المنشأة'
