@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import {strict as assert} from 'node:assert';
+import {validateAdvanceSettlement} from '../src/advance-rules.ts';
+const base={kind:'customer',documentKind:'sale',contactId:'C1',invoiceContactId:'C1',date:'2026-12-29',advanceDate:'2026-12-20',gross:100000n,allocated:40000n,invoiceGross:115000n,invoicePaid:30000n,amount:50000n};
+test('correct customer advance allocation',()=>assert.equal(validateAdvanceSettlement(base),null));
+test('supplier advance is linked only to purchase',()=>{assert.equal(validateAdvanceSettlement({...base,kind:'supplier',documentKind:'purchase'}),null);assert.match(validateAdvanceSettlement({...base,kind:'supplier'}),/نوع الفاتورة/)});
+test('never allocate to different customer',()=>assert.match(validateAdvanceSettlement({...base,invoiceContactId:'C2'}),/جهة أخرى/));
+test('never over-allocate customer advance',()=>assert.match(validateAdvanceSettlement({...base,amount:60001n}),/الرصيد المتبقي/));
+test('never allocate beyond invoice remaining',()=>assert.match(validateAdvanceSettlement({...base,amount:85001n,gross:200000n,allocated:0n}),/الفاتورة/));
+test('cannot allocate before original payment',()=>assert.match(validateAdvanceSettlement({...base,date:'2026-12-19'}),/يسبق/));
+test('zero amounts rejected',()=>assert.match(validateAdvanceSettlement({...base,amount:0n}),/موجب/));
+test('decimal-safe integers in halalas',()=>assert.equal(validateAdvanceSettlement({...base,gross:100n,allocated:99n,invoiceGross:100n,invoicePaid:99n,amount:1n}),null));

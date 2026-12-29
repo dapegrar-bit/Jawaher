@@ -1,5 +1,6 @@
 import {americanJournal, ACCOUNTING_STAGES} from './accounting-trace';
 import {pricePreview,transitionAllowed} from './hub-calculations';
+import {validateAdvanceSettlement} from './advance-rules';
 import {quoteTotals} from './professional-quotes';
 import {sectors,chartFor,certificateAmounts,groupTotals} from './sector-core';
 import {courses} from './academy-content';
@@ -786,6 +787,90 @@ function optionalStr(v:unknown,max=180):string|null {
 @Injectable()
 class CommerceService {
  constructor(private readonly db:DataSource, private readonly core:JawaherService){}
+
+ // دفعات مقدمة حقيقية: حركة البنك تسجل عند القبض/الدفع، والتخصيص ينقل الرصيد بين حسابات الميزانية دون أي حركة نقدية جديدة.
+ async advances(req:Request,cid:string){
+   await this.core.allow(req,cid);
+   const [a,alloc]=await Promise.all([
+     this.db.pool.query(`SELECT a.id,a.company_id,a.contact_id,a.kind,a.received_on,a.amount::text,a.allocated_total::text,
+       (a.amount-a.allocated_total)::text AS remaining,a.reference,a.notes,a.created_at,c.name AS contact_name
+       FROM advance_payments a JOIN contacts c ON c.id=a.contact_id AND c.company_id=a.company_id
+       WHERE a.company_id=$1 ORDER BY a.created_at DESC LIMIT 500`,[cid]),
+     this.db.pool.query(`SELECT s.id,s.advance_id,s.document_id,d.document_no,s.amount::text,s.allocated_on,s.created_at
+       FROM advance_allocations s JOIN business_documents d ON d.company_id=s.company_id AND d.id=s.document_id
+       WHERE s.company_id=$1 ORDER BY s.created_at DESC LIMIT 1000`,[cid])
+   ]);
+   return {items:a.rows,allocations:alloc.rows};
+ }
+ async createAdvance(req:Request,cid:string,b:any){
+   const {user}=await this.core.allow(req,cid,true);
+   const kind=checkKind(b?.kind,['customer','supplier'],'نوع الدفعة المقدمة');
+   ensure(isUuid(b?.contactId),'اختاري جهة اتصال صحيحة');
+   const date=dateOnly(b?.date),value=moneyInput(b?.amount,'مبلغ الدفعة',false);
+   const key=nonempty(b?.idempotencyKey,'مفتاح منع التكرار',150),reference=optionalStr(b?.reference,160),notes=optionalStr(b?.notes,1000);
+   return this.db.transaction(async c=>{
+     const prev=await c.query('SELECT id,amount::text FROM advance_payments WHERE company_id=$1 AND idempotency_key=$2',[cid,key]);
+     if(prev.rowCount)return {...prev.rows[0],duplicate:true};
+     const contact=await c.query('SELECT kind FROM contacts WHERE company_id=$1 AND id=$2',[cid,b.contactId]);
+     ensure(contact.rowCount && [kind,'both'].includes(contact.rows[0].kind),'جهة الاتصال لا تتطابق مع نوع الدفعة');
+     const period=await c.query(`SELECT id FROM fiscal_periods WHERE company_id=$1 AND status='open' AND starts_on<=$2::date AND ends_on>=$2::date ORDER BY starts_on DESC LIMIT 1 FOR SHARE`,[cid,date]);
+     ensure(period.rowCount,'لا توجد فترة مالية مفتوحة لتاريخ الدفعة');
+     const lines=kind==='customer'?[{code:'1200',debit:value,credit:0n},{code:'2350',debit:0n,credit:value}]:
+       [{code:'1450',debit:value,credit:0n},{code:'1200',debit:0n,credit:value}];
+     const jid=await this.journal(c,cid,user.id,period.rows[0].id,date,
+       `${kind==='customer'?'استلام دفعة مقدمة من عميل':'دفعة مقدمة إلى مورد'} ${reference||''}`,`advance:created:${cid}:${key}`,lines);
+     const row=await c.query(`INSERT INTO advance_payments(company_id,contact_id,kind,received_on,amount,reference,notes,journal_id,created_by,idempotency_key)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,amount::text,kind`,
+       [cid,b.contactId,kind,date,amount(value),reference,notes,jid,user.id,key]);
+     await this.log(c,cid,user.id,'advance.created',row.rows[0].id);
+     return {...row.rows[0],journalId:jid};
+   });
+ }
+ async allocateAdvance(req:Request,cid:string,id:string,b:any){
+   const {user}=await this.core.allow(req,cid,true);
+   ensure(isUuid(id)&&isUuid(b?.documentId),'معرف الدفعة أو الفاتورة غير صالح');
+   const date=dateOnly(b?.date),value=moneyInput(b?.amount,'مبلغ التسوية',false);
+   const key=nonempty(b?.idempotencyKey,'مفتاح منع التكرار',150);
+   return this.db.transaction(async c=>{
+     const prev=await c.query('SELECT id,amount::text FROM advance_allocations WHERE company_id=$1 AND idempotency_key=$2',[cid,key]);
+     if(prev.rowCount)return {...prev.rows[0],duplicate:true};
+     const advance=await c.query('SELECT * FROM advance_payments WHERE company_id=$1 AND id=$2 FOR UPDATE',[cid,id]);
+     if(!advance.rowCount)throw new NotFoundException('الدفعة المقدمة غير موجودة');
+     const a=advance.rows[0];
+     const doc=await c.query(`SELECT d.* FROM business_documents d WHERE d.company_id=$1 AND d.id=$2 FOR UPDATE`,[cid,b.documentId]);
+     if(!doc.rowCount)throw new NotFoundException('الفاتورة غير موجودة');
+     const d=doc.rows[0];
+     ensure(['issued','partial'].includes(d.status),'يجب إصدار الفاتورة قبل التسوية');
+     const remain=moneyInput(String(a.amount),'أصل الدفعة')-moneyInput(String(a.allocated_total),'المخصص');
+     const due=moneyInput(String(d.grand_total),'إجمالي الفاتورة')-moneyInput(String(d.paid_total),'مسدد الفاتورة');
+     const settlementError=validateAdvanceSettlement({
+       kind:a.kind,documentKind:d.kind,contactId:a.contact_id,invoiceContactId:d.contact_id,
+       date,advanceDate:new Date(a.received_on).toISOString().slice(0,10),
+       gross:moneyInput(String(a.amount),'أصل الدفعة'),allocated:moneyInput(String(a.allocated_total),'المخصص'),
+       invoiceGross:moneyInput(String(d.grand_total),'إجمالي الفاتورة'),invoicePaid:moneyInput(String(d.paid_total),'مسدد الفاتورة'),amount:value
+     });
+     ensure(!settlementError,settlementError||'بيانات التسوية غير صالحة');
+     const period=await c.query(`SELECT id FROM fiscal_periods WHERE company_id=$1 AND status='open' AND starts_on<=$2::date AND ends_on>=$2::date ORDER BY starts_on DESC LIMIT 1 FOR SHARE`,[cid,date]);
+     ensure(period.rowCount,'فترة التسوية مغلقة أو غير موجودة');
+     // ليست عملية دفع بنكية ثانية: تصفية مقدم العملاء مقابل الذمم، أو مقدم المورد مقابل الدائنين.
+     const lines=a.kind==='customer'?[{code:'2350',debit:value,credit:0n},{code:'1300',debit:0n,credit:value}]:
+       [{code:'2100',debit:value,credit:0n},{code:'1450',debit:0n,credit:value}];
+     const jid=await this.journal(c,cid,user.id,period.rows[0].id,date,
+       `تسوية دفعة مقدمة مع فاتورة ${d.document_no}`,`advance:allocated:${cid}:${key}`,lines);
+     const pay=await c.query(`INSERT INTO document_payments(company_id,document_id,journal_id,paid_on,amount,created_by,idempotency_key)
+       VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`,[cid,d.id,jid,date,amount(value),user.id,`advance:${key}`]);
+     const settled=value===due?'paid':'partial';
+     await c.query('UPDATE business_documents SET paid_total=paid_total+$1,status=$2 WHERE company_id=$3 AND id=$4',
+       [amount(value),settled,cid,d.id]);
+     await c.query('UPDATE advance_payments SET allocated_total=allocated_total+$1 WHERE company_id=$2 AND id=$3',
+       [amount(value),cid,id]);
+     const allocation=await c.query(`INSERT INTO advance_allocations(company_id,advance_id,document_id,journal_id,payment_id,amount,allocated_on,created_by,idempotency_key)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,amount::text`,
+       [cid,id,d.id,jid,pay.rows[0].id,amount(value),date,user.id,key]);
+     await this.log(c,cid,user.id,'advance.allocated',allocation.rows[0].id);
+     return {...allocation.rows[0],paymentId:pay.rows[0].id,journalId:jid,invoiceStatus:settled};
+   });
+ }
  private async log(c:PoolClient,cid:string,uid:string,event:string,id:string){
    await c.query(`INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,$3,$4)`,[cid,uid,event,id]);
  }
@@ -1033,6 +1118,9 @@ class CommerceService {
 @Controller('companies/:cid')
 class CommerceController {
  constructor(private readonly s:CommerceService){}
+ @Get('advances') advances(@Req() q:Request,@Param('cid') c:string){return this.s.advances(q,c)}
+ @Post('advances') createAdvance(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.createAdvance(q,c,b)}
+ @Post('advances/:id/allocations') allocateAdvance(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string,@Body() b:any){return this.s.allocateAdvance(q,c,id,b)}
  @Get('contacts') contacts(@Req() q:Request,@Param('cid') c:string){return this.s.contacts(q,c)}
  @Post('contacts') addContact(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.addContact(q,c,b)}
  @Get('catalog') catalog(@Req() q:Request,@Param('cid') c:string){return this.s.catalog(q,c)}
