@@ -23,7 +23,7 @@ import Universe from './Universe';
 import {CrystalDashboard,ThemePicker,NewsCenter,InvoiceStudio} from './Crystal';
 import CommerceWorkspace from './commerce';
 import AdvancePayments from './AdvancePayments';
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Company = {id:string;name:string;currency:string;role:string};
 type Account = {id:string;code:string;name:string;kind:string;active:boolean;postable:boolean};
@@ -113,6 +113,20 @@ export default function Home(){
   const [ledgerAccount,setLedgerAccount]=useState('');
   const go=(k:string)=>{if(NAV.some(n=>n.key===k)){setTab(k as Tab);setNotice('');}};
   useEffect(()=>{if(user){const follow=()=>{const k=location.hash.slice(1);if(NAV.some(n=>n.key===k))setTab(k as Tab);};follow();window.addEventListener('hashchange',follow);return ()=>window.removeEventListener('hashchange',follow);}},[user]);
+  const [sideOff,setSideOff]=useState(false),[drawer,setDrawer]=useState(false),[folded,setFolded]=useState<string[]>([]);
+  const [menu,setMenu]=useState<''|'add'|'alerts'|'account'>(''),[query,setQuery]=useState('');
+  const searchRef=useRef<HTMLInputElement>(null),synced=useRef(false);
+  useEffect(()=>{setSideOff(localStorage.getItem('mizan-side')==='off');
+    const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchRef.current?.focus();}if(e.key==='Escape'){setMenu('');setDrawer(false);setQuery('');}};
+    const outside=(e:MouseEvent)=>{if(!(e.target as Element).closest?.('.pop-wrap')){setMenu('');setQuery('');}};
+    window.addEventListener('keydown',key);document.addEventListener('click',outside);
+    return ()=>{window.removeEventListener('keydown',key);document.removeEventListener('click',outside);};},[]);
+  useEffect(()=>{setMenu('');setQuery('');setDrawer(false);if(!user)return;
+    const hash=location.hash.slice(1);
+    if(!synced.current){synced.current=true;if(!NAV.some(n=>n.key===hash))history.replaceState(null,'','#'+tab);return;}
+    if(hash!==tab)history.pushState(null,'','#'+tab);
+    window.scrollTo({top:0});},[tab,user]);
+  const toggleSide=()=>{if(window.matchMedia('(max-width:900px)').matches){setDrawer(v=>!v);return;}setSideOff(v=>{localStorage.setItem('mizan-side',v?'on':'off');return !v;});};
   const [accounts,setAccounts]=useState<Account[]>([]),[periods,setPeriods]=useState<Period[]>([]);
   const [journals,setJournals]=useState<Journal[]>([]),[trial,setTrial]=useState<Trial|null>(null),[audit,setAudit]=useState<Audit[]>([]);
   const [dashboard,setDashboard]=useState({accounts:0,posted_journals:0,draft_journals:0});
@@ -210,15 +224,32 @@ export default function Home(){
       
     </form></div><footer className="auth-credit">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
   </div>;
-  return <div className="app-shell">
-    <aside className="sidebar"><div className="brand sidebar-brand"><span className="brand-symbol"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
+  const allowed=(k:Tab)=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||!!user.platformAdmin);
+  const pages=GROUPS.flatMap(g=>g.keys.filter(allowed)).map(k=>NAV.find(n=>n.key===k)!);
+  const at=pages.findIndex(p=>p.key===tab),prevPage=pages[at-1],nextPage=at>=0?pages[at+1]:undefined;
+  const found=query.trim()?pages.filter(p=>(p.label+' '+p.detail).includes(query.trim())).slice(0,7):[];
+  const open=(k:Tab)=>{setTab(k);setNotice('');setMenu('');setQuery('');setDrawer(false);};
+  const flip=(m:'add'|'alerts'|'account')=>setMenu(v=>v===m?'':m);
+  return <div className={`app-shell ${sideOff?'side-off':''} ${drawer?'drawer-open':''}`}>
+    {drawer&&<button type="button" className="scrim" aria-label="إغلاق القائمة" onClick={()=>setDrawer(false)}/>}
+    <aside className="sidebar" id="side-menu"><button type="button" className="side-close" aria-label="إغلاق القائمة" onClick={toggleSide}>✕</button><div className="brand sidebar-brand"><span className="brand-symbol"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></span><span><b>ميزان جواهر</b><small>MIZAN JAWAHER</small></span></div>
       <div className="sidebar-label">مساحة العمل</div>
       {companies.length>1&&<select aria-label="اختيار المنشأة" value={company?.id} onChange={e=>{sessionStorage.setItem("active-company",e.target.value);location.assign("/");}}>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}<div className="company-switch"><div className="company-logo"><img src="/brand/jawaher-logo.svg" alt="شعار ميزان جواهر"/></div><div className="company-text"><b>{company?.name||'المنشأة'}</b><small>{company?.role==='owner'?'مدير المنشأة':company?.role==='accounts_manager'?'مدير الحسابات':company?.role==='accountant'?'محاسب':'قراءة فقط'}</small></div></div>
       <a className="suite-entry" href="/suite/index.html">◈ &nbsp; دليل مساحات العمل ←</a>
-      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=><div className="nav-group" key={g.title}><div className="sidebar-label">{g.title}</div>{g.keys.filter(k=>(k!=='sector-projects'||['projects','realestate','other'].includes(sector))&&(k!=='news-admin'||company?.role==='owner')&&(k!=='agent-admin'||company?.role==='owner'||user.platformAdmin)).map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>{setTab(n.key);setNotice('')}}><SmallIcon>{n.icon}</SmallIcon>{n.label}{tab===n.key&&<span className="nav-dot"/>}</button>)}</div>)}</nav>
+      <nav aria-label="القائمة الرئيسية">{GROUPS.map(g=>{const keys=g.keys.filter(allowed);const shut=folded.includes(g.title);return <div className="nav-group" key={g.title}><button type="button" className="group-toggle" aria-expanded={!shut} onClick={()=>setFolded(f=>f.includes(g.title)?f.filter(t=>t!==g.title):[...f,g.title])}><span>{g.title}</span><i aria-hidden="true">⌄</i></button>{!shut&&keys.map(k=>NAV.find(n=>n.key===k)!).map(n=><button type="button" key={n.key} aria-current={tab===n.key?'page':undefined} className={`nav-link ${tab===n.key?'active':''}`} onClick={()=>open(n.key)}><SmallIcon>{n.icon}</SmallIcon>{n.label}</button>)}</div>})}</nav>
       <div className="sidebar-bottom"><button className="sidebar-support" onClick={()=>go('assistant')}><span>✦</span><b>جواهر بصيرة</b><small>اسألي المساعد</small></button><button className="logout" onClick={signOut}>⇥ تسجيل الخروج</button></div>
     </aside>
-    <div className="content"><header className="topbar"><div className="breadcrumb"><span>ميزان جواهر</span><span className="separator">/</span><b>{currentTitle}</b></div><div className="top-actions"><ThemePicker/><button className="print-action" onClick={()=>go('news')}>◉ الأخبار</button>{company?.role==='owner'&&<button className="print-action" onClick={()=>go('news-admin')}>＋ نشر خبر</button>}<button className="print-action" onClick={()=>go('devices')}>ربط الطابعات</button><a className="suite-entry" href="/suite/index.html">مساحات العمل</a><button className="account-identity" onClick={()=>go('profile')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button></div></header>
+    <div className="content"><header className="topbar">
+      <button type="button" className="icon-btn" aria-label="فتح أو إغلاق القائمة الجانبية" aria-controls="side-menu" onClick={toggleSide}>☰</button>
+      <button type="button" className="icon-btn home-btn" aria-label="الرئيسية" title="الرئيسية" onClick={()=>open('dashboard')}>⌂</button>
+      <div className="breadcrumb"><b>{currentTitle}</b></div>
+      <div className="pop-wrap top-search"><input ref={searchRef} type="search" placeholder="ابحثي عن صفحة…  Ctrl+K" aria-label="البحث في الصفحات" value={query} onChange={e=>{setQuery(e.target.value);setMenu('')}} onKeyDown={e=>{if(e.key==='Enter'&&found[0])open(found[0].key)}}/>
+        {query.trim()&&<div className="pop">{found.map(p=><button type="button" key={p.key} onClick={()=>open(p.key)}><span>{p.icon}</span>{p.label}</button>)}{!found.length&&<p>لا توجد صفحة بهذا الاسم</p>}</div>}</div>
+      <div className="top-actions"><ThemePicker/>
+        {canWrite&&<div className="pop-wrap"><button type="button" className="icon-btn add-btn" aria-expanded={menu==='add'} onClick={()=>flip('add')}>＋ جديد</button>{menu==='add'&&<div className="pop"><button type="button" onClick={()=>{open('journals');setShowJournal(true)}}>قيد يومية</button><button type="button" onClick={()=>{open('accounts');setShowAccount(true)}}>حساب في الدليل</button><button type="button" onClick={()=>open('sales')}>فاتورة مبيعات</button><button type="button" onClick={()=>open('purchases')}>مشتريات</button>{company?.role==='owner'&&<button type="button" onClick={()=>open('news-admin')}>خبر جديد</button>}</div>}</div>}
+        <div className="pop-wrap"><button type="button" className="icon-btn" aria-label="التنبيهات" aria-expanded={menu==='alerts'} onClick={()=>flip('alerts')}>🔔{dashboard.draft_journals>0&&<em className="badge">{dashboard.draft_journals}</em>}</button>{menu==='alerts'&&<div className="pop"><button type="button" onClick={()=>open('journals')}>{dashboard.draft_journals>0?`قيود مسودة تنتظر الترحيل: ${dashboard.draft_journals}`:'لا توجد قيود مسودة'}</button><button type="button" onClick={()=>open('news')}>أخبار المنشأة</button></div>}</div>
+        <div className="pop-wrap"><button type="button" className="account-identity" aria-expanded={menu==='account'} onClick={()=>flip('account')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button>{menu==='account'&&<div className="pop"><button type="button" onClick={()=>open('profile')}>ملفي الشخصي</button><button type="button" onClick={()=>open('devices')}>ربط الطابعات</button><a href="/suite/index.html">مساحات العمل</a><button type="button" onClick={signOut}>تسجيل الخروج</button></div>}</div>
+      </div></header>
       <main className="main-content"><div className="page-intro"><div><div className="eyebrow">التحكم والإدارة</div><h1>{tab==='dashboard'?`أهلًا بك في ${company?.name||'جواهر'}`:currentTitle}</h1>
       <p>{NAV.find(x=>x.key===tab)?.detail} · البيانات في قاعدة المنشأة الخاصة بك.</p></div></div>
       
@@ -284,6 +315,7 @@ export default function Home(){
       {tab==='audit'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>سجل التدقيق</h3><p>تاريخ إنشاء الحسابات والقيود والترحيل</p></div><span className="env-label">آخر 50 حدثًا</span></div>
       {audit.length?<div className="audit-list">{audit.map((a,i)=><div key={i} className="audit-row"><span className="audit-bullet">●</span><div><b>{a.event==='journal.posted'?'ترحيل قيد يومية':a.event==='journal.drafted'?'إنشاء مسودة قيد':a.event==='account.created'?'إضافة حساب':a.event==='company.created'?'إنشاء منشأة':a.event}</b><small>{a.email}</small></div><time>{new Date(a.created_at).toLocaleString('ar-SA')}</time></div>)}</div>:<Empty title="لا توجد أحداث" description="ستظهر العمليات المالية المسجلة هنا."/>}</section>}
       {company&&(['contacts','catalog','sales','purchases','financial','aging','bridge','insights','compliance','settings'] as Tab[]).includes(tab)&&<CommerceWorkspace key={company.id+':'+tab} companyId={company.id} canWrite={canWrite} tab={tab as any} isOwner={company?.role==='owner'} notify={setNotice}/>}
+      <nav className="page-links" aria-label="التنقل بين الصفحات">{prevPage?<button type="button" onClick={()=>open(prevPage.key)}><small>الصفحة السابقة</small><b>{prevPage.label}</b></button>:<span/>}{nextPage&&<button type="button" className="next" onClick={()=>open(nextPage.key)}><small>الصفحة التالية</small><b>{nextPage.label}</b></button>}</nav>
       <footer className="app-footer">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
       </main></div>
       {company&&<WaemCompanion companyId={company.id} companyName={company.name} displayName={user.display_name||''} draftJournals={dashboard.draft_journals} go={go}/>}

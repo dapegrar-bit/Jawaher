@@ -1,0 +1,49 @@
+/* الشريط العلوي والجانبي التفاعلي — للرجوع للسابق احذف استيراد هذا الملف واسترجع page.tsx */
+@media screen{
+html body .app-shell .topbar{position:sticky;top:10px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px;height:auto;min-height:64px;padding:9px 14px;margin:10px 12px 0;border:1px solid #dce8e2;border-radius:18px;background:#fff}
+.app-shell .top-search{flex:1;min-width:180px}
+html body .app-shell .top-search input{width:100%;min-height:42px;border-radius:12px;border:1px solid #dce8e2;background:#f3f7f5;padding:8px 14px;font:inherit}
+.app-shell .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.app-shell .pop-wrap{position:relative}
+.app-shell .icon-btn{position:relative;min-width:42px;min-height:42px;padding:0 12px;border:1px solid #dce8e2;border-radius:12px;background:#fff;color:#104532;font:inherit;cursor:pointer}
+.app-shell .icon-btn:hover,.app-shell .icon-btn[aria-expanded=true]{background:#e4f2eb}
+.app-shell .add-btn{background:#104532;color:#fff;border-color:#104532}
+html body .app-shell .add-btn:hover,html body .app-shell .add-btn[aria-expanded=true]{background:#1e674b}
+.app-shell .badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:19px;border-radius:99px;background:#946c01;color:#fff;font:700 11px/19px sans-serif}
+.app-shell .pop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:40;min-width:220px;max-width:80vw;padding:6px;background:#fff;border:1px solid #dce8e2;border-radius:14px;box-shadow:0 18px 40px #0f3c3026;animation:pop .14s ease-out}
+.app-shell .top-search .pop{inset-inline:0}
+.app-shell .pop :is(button,a){display:flex;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:#1c3440;font:inherit;text-align:start;text-decoration:none;cursor:pointer}
+.app-shell .pop :is(button,a):hover{background:#e4f2eb}
+.app-shell .pop p{margin:8px 12px}
+html body .app-shell .sidebar .group-toggle{display:flex;justify-content:space-between;width:100%;padding:8px 12px;border:0;background:none;color:#c5dcbf;font:700 12px inherit;cursor:pointer}
+.app-shell .group-toggle i{font-style:normal;transition:transform .2s}
+.app-shell .group-toggle[aria-expanded=false] i{transform:rotate(90deg)}
+.app-shell .side-close{align-self:flex-end;border:0;background:#ffffff14;color:#fff;border-radius:8px;width:32px;height:32px;flex:none;cursor:pointer}
+.app-shell .scrim{display:none}
+.app-shell .page-links{display:flex;justify-content:space-between;gap:12px;max-width:1500px;width:100%;margin:8px auto;padding:0 24px}
+.app-shell .page-links button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:48%;padding:14px 20px;border:1px solid #dce8e2;border-radius:16px;background:#fff;color:#104532;font:inherit;text-align:start;cursor:pointer}
+.app-shell .page-links .next{align-items:flex-end;text-align:end;margin-inline-start:auto}
+.app-shell .page-links button:hover{border-color:#176b58;background:#e4f2eb}
+.app-shell button:focus-visible{outline:3px solid #946c01;outline-offset:2px}
+@keyframes pop{from{opacity:0;transform:translateY(-5px)}}
+}
+@media screen and (min-width:901px){
+html body .app-shell .sidebar{position:sticky;top:10px;margin:10px;width:266px;height:calc(100vh - 20px);min-height:0;overflow-y:auto;border-radius:24px;transition:margin .25s,visibility .25s}
+html body .app-shell.side-off .sidebar{margin-inline-start:-276px;visibility:hidden}
+}
+@media screen and (max-width:900px){
+html body .app-shell{display:block}
+html body .app-shell .sidebar{position:fixed;inset-block:0;inset-inline-start:0;z-index:60;width:min(290px,86vw);height:100dvh;min-height:0;overflow-y:auto;margin:0;padding:14px;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+html body .app-shell.drawer-open .sidebar{transform:none;visibility:visible}
+html body .app-shell .sidebar nav{display:block;overflow:visible}
+html body .app-shell .sidebar :is(.sidebar-label,.sidebar-bottom){display:block}
+html body .app-shell .sidebar .company-switch{display:flex}
+html body .app-shell .sidebar .nav-link{width:100%;white-space:normal;font-size:14px}
+html body .app-shell .scrim{display:block;position:fixed;inset:0;z-index:50;border:0;background:#08221b80}
+html body .app-shell .top-search{order:3;flex-basis:100%}
+html body .app-shell .top-actions{margin-inline-start:auto}
+html body .app-shell .top-actions :is(.account-identity>span:not(.account-pill),.theme-select),.app-shell .breadcrumb{display:none}
+html body .app-shell .pop-wrap:not(.top-search) .pop{position:fixed;top:70px;inset-inline:12px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.app-shell .sidebar,.app-shell .pop{transition:none!important;animation:none}}
+@media print{.page-links,.scrim{display:none!important}}
