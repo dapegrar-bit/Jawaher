@@ -1,6 +1,7 @@
 import {americanJournal, ACCOUNTING_STAGES} from './accounting-trace';
 import {pricePreview,transitionAllowed} from './hub-calculations';
 import {validateAdvanceSettlement} from './advance-rules';
+import {rateToBps,splitIncludedVat,splitAllocation,reviewSettlement,reviewXml,type PrepaymentReference} from './advance-tax';
 import {quoteTotals} from './professional-quotes';
 import {sectors,chartFor,certificateAmounts,groupTotals} from './sector-core';
 import {courses} from './academy-content';
@@ -808,6 +809,17 @@ class CommerceService {
    ensure(isUuid(b?.contactId),'اختاري جهة اتصال صحيحة');
    const date=dateOnly(b?.date),value=moneyInput(b?.amount,'مبلغ الدفعة',false);
    const key=nonempty(b?.idempotencyKey,'مفتاح منع التكرار',150),reference=optionalStr(b?.reference,160),notes=optionalStr(b?.notes,1000);
+   const classification=kind==='customer'?checkKind(b?.taxClassification||'unclassified',['unclassified','taxable_advance','other_wallet'],'تصنيف الدفعة الضريبي'):'unclassified';
+   const category=checkKind(b?.taxCategory||'S',['S','Z','E','O'],'فئة الضريبة');
+   let rateBps=0;
+   if(classification==='taxable_advance'){
+     try{rateBps=rateToBps(String(b?.taxRate??'15'));}catch(e){throw new BadRequestException((e as Error).message)}
+     if(category==='S')ensure(rateBps>0,'حددي نسبة الفئة القياسية بعد مراجعة السياسة الضريبية');
+     else ensure(rateBps===0,'تستلزم الفئة غير القياسية نسبة صفر في هذه الشاشة');
+     ensure(b?.receiptVerified===true,'يجب تأكيد تحقق التحصيل المصرفي قبل تصنيفها دفعة خاضعة للضريبة');
+     nonempty(b?.receiptReference,'مرجع التحصيل المؤكد',180);
+   }
+   const reviewMoney=classification==='taxable_advance'?splitIncludedVat(value,rateBps):{base:value,tax:0n,gross:value};
    return this.db.transaction(async c=>{
      const prev=await c.query('SELECT id,amount::text FROM advance_payments WHERE company_id=$1 AND idempotency_key=$2',[cid,key]);
      if(prev.rowCount)return {...prev.rows[0],duplicate:true};
@@ -822,8 +834,11 @@ class CommerceService {
      const row=await c.query(`INSERT INTO advance_payments(company_id,contact_id,kind,received_on,amount,reference,notes,journal_id,created_by,idempotency_key)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,amount::text,kind`,
        [cid,b.contactId,kind,date,amount(value),reference,notes,jid,user.id,key]);
+     if(kind==='customer')await c.query(`INSERT INTO advance_tax_profiles(company_id,advance_id,classification,receipt_reference,tax_category,tax_rate_bps,base_amount,tax_amount,gross_amount,snapshot,created_by)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11)`,[cid,row.rows[0].id,classification,b?.receiptReference||null,category,rateBps,amount(reviewMoney.base),amount(reviewMoney.tax),amount(value),
+       JSON.stringify({recordedDate:date,originalTotal:amount(value),originalRate:rateBps,originalCategory:category,classification,receiptReference:b?.receiptReference||null,verifiedManually:b?.receiptVerified===true,notes}),user.id]);
      await this.log(c,cid,user.id,'advance.created',row.rows[0].id);
-     return {...row.rows[0],journalId:jid};
+     return {...row.rows[0],journalId:jid,classification,taxReviewOnly:true};
    });
  }
  async allocateAdvance(req:Request,cid:string,id:string,b:any){
@@ -841,6 +856,14 @@ class CommerceService {
      if(!doc.rowCount)throw new NotFoundException('الفاتورة غير موجودة');
      const d=doc.rows[0];
      ensure(['issued','partial'].includes(d.status),'يجب إصدار الفاتورة قبل التسوية');
+     const profileResult=await c.query('SELECT * FROM advance_tax_profiles WHERE company_id=$1 AND advance_id=$2',[cid,id]);
+     const profile=profileResult.rows[0]||null;
+     let externalInvoice:any=null;
+     if(profile?.classification==='taxable_advance'){
+       const evidence=await c.query('SELECT invoice_number,invoice_uuid,issued_at FROM advance_invoice_evidence WHERE company_id=$1 AND advance_id=$2',[cid,id]);
+       ensure(evidence.rowCount,'هذه دفعة خاضعة للضريبة: أرفقي مرجع وفاتورة 386 الصادرة من نظام فوترة معتمد أولاً');
+       externalInvoice=evidence.rows[0];
+     }
      const remain=moneyInput(String(a.amount),'أصل الدفعة')-moneyInput(String(a.allocated_total),'المخصص');
      const due=moneyInput(String(d.grand_total),'إجمالي الفاتورة')-moneyInput(String(d.paid_total),'مسدد الفاتورة');
      const settlementError=validateAdvanceSettlement({
@@ -867,9 +890,130 @@ class CommerceService {
      const allocation=await c.query(`INSERT INTO advance_allocations(company_id,advance_id,document_id,journal_id,payment_id,amount,allocated_on,created_by,idempotency_key)
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,amount::text`,
        [cid,id,d.id,jid,pay.rows[0].id,amount(value),date,user.id,key]);
+     if(profile?.classification==='taxable_advance'&&externalInvoice){
+       const fraction=splitAllocation(moneyInput(String(a.amount),'أصل الدفعة'),moneyInput(String(a.allocated_total),'المسوى سابقًا'),value,profile.tax_rate_bps);
+       await c.query(`INSERT INTO advance_tax_allocation_links(company_id,allocation_id,advance_id,document_id,original_invoice_number,base_amount,tax_amount,gross_amount,tax_category,tax_rate_bps)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[cid,allocation.rows[0].id,id,d.id,externalInvoice.invoice_number,amount(fraction.base),amount(fraction.tax),amount(fraction.gross),profile.tax_category,profile.tax_rate_bps]);
+     }
      await this.log(c,cid,user.id,'advance.allocated',allocation.rows[0].id);
      return {...allocation.rows[0],paymentId:pay.rows[0].id,journalId:jid,invoiceStatus:settled};
    });
+ }
+ // مراجعة التكييف الضريبي والفواتير المرجعية، وليست منظومة ZATCA أو سجل إقرار معتمد.
+ async advanceTaxTrace(req:Request,cid:string){
+   await this.core.allow(req,cid);
+   const [profiles,links,promos,refunds,events]=await Promise.all([
+     this.db.pool.query(`SELECT p.advance_id,p.classification,p.receipt_reference,p.tax_category,p.tax_rate_bps,p.base_amount::text,p.tax_amount::text,p.gross_amount::text,
+       a.contact_id,a.received_on,a.amount::text AS advance_total,a.allocated_total::text,(a.amount-a.allocated_total)::text AS remaining,c.name AS contact_name,
+       e.invoice_number,e.invoice_uuid,e.issued_at,e.original_sha256,e.verified_with_zatca
+       FROM advance_tax_profiles p JOIN advance_payments a ON a.company_id=p.company_id AND a.id=p.advance_id
+       JOIN contacts c ON c.company_id=a.company_id AND c.id=a.contact_id
+       LEFT JOIN advance_invoice_evidence e ON e.company_id=p.company_id AND e.advance_id=p.advance_id
+       WHERE p.company_id=$1 ORDER BY a.created_at DESC LIMIT 500`,[cid]),
+     this.db.pool.query(`SELECT l.allocation_id,l.advance_id,l.document_id,d.document_no,l.original_invoice_number,l.base_amount::text,l.tax_amount::text,l.gross_amount::text,l.tax_category,l.tax_rate_bps
+       FROM advance_tax_allocation_links l JOIN business_documents d ON d.company_id=l.company_id AND d.id=l.document_id WHERE l.company_id=$1 ORDER BY l.created_at DESC LIMIT 1000`,[cid]),
+     this.db.pool.query(`SELECT p.id,p.contact_id,c.name AS contact_name,p.credit_amount::text,p.notes,p.created_at
+       FROM advance_promotional_credits p JOIN contacts c ON c.company_id=p.company_id AND c.id=p.contact_id WHERE p.company_id=$1 ORDER BY p.created_at DESC LIMIT 100`,[cid]),
+     this.db.pool.query(`SELECT r.id,r.advance_id,r.requested_amount::text,r.reason,r.status,r.created_at FROM advance_refund_reviews r WHERE r.company_id=$1 ORDER BY r.created_at DESC LIMIT 100`,[cid]),
+     this.db.pool.query(`SELECT e.id,e.provider,e.external_id,e.event_status,e.attempted_amount::text,e.recorded_at,c.name AS contact_name
+       FROM wallet_charge_events e JOIN contacts c ON c.company_id=e.company_id AND c.id=e.contact_id
+       WHERE e.company_id=$1 ORDER BY e.recorded_at DESC LIMIT 100`,[cid])
+   ]);
+   return {profiles:profiles.rows,links:links.rows,promotionalCredits:promos.rows,refundReviews:refunds.rows,chargeEvents:events.rows,reviewOnly:true,taxReturnApproved:false,realRefundsEnabled:false};
+ }
+ async recordWalletAttempt(req:Request,cid:string,b:any){
+   const {user,role}=await this.core.allow(req,cid,true);
+   if(role!=='owner')throw new ForbiddenException('تسجيل حالة بوابة الدفع للمخولين فقط');
+   ensure(isUuid(b?.contactId),'اختاري عميلًا صحيحًا');
+   const provider=nonempty(b?.provider||'manual_review','مصدر الحدث',50),externalId=nonempty(b?.externalId,'مرجع حدث الدفع',180);
+   const eventStatus=checkKind(b?.eventStatus,['pending','failed','cancelled'],'حالة محاولة الدفع');
+   const money=moneyInput(b?.amount,'قيمة المحاولة',false),notes=optionalStr(b?.notes,1000);
+   return this.db.transaction(async c=>{
+     const old=await c.query('SELECT id,event_status FROM wallet_charge_events WHERE company_id=$1 AND provider=$2 AND external_id=$3',[cid,provider,externalId]);
+     if(old.rowCount)return {...old.rows[0],duplicate:true};
+     const contact=await c.query('SELECT kind FROM contacts WHERE company_id=$1 AND id=$2',[cid,b.contactId]);
+     ensure(contact.rowCount&&['customer','both'].includes(contact.rows[0].kind),'العميل غير موجود');
+     const inserted=await c.query(`INSERT INTO wallet_charge_events(company_id,contact_id,provider,external_id,event_status,attempted_amount,notes,recorded_by)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,event_status`,[cid,b.contactId,provider,externalId,eventStatus,amount(money),notes,user.id]);
+     await this.log(c,cid,user.id,'wallet.payment_attempt.review',inserted.rows[0].id);
+     return {...inserted.rows[0],cashReceived:false,invoiceIssued:false};
+   });
+ }
+ async recordExternalAdvanceInvoice(req:Request,cid:string,id:string,b:any){
+   const {user,role}=await this.core.allow(req,cid,true);
+   if(role!=='owner')throw new ForbiddenException('توثيق فاتورة الدفعة الخارجية يتطلب المالك');
+   ensure(isUuid(id)&&isUuid(b?.invoiceUuid),'المعرف أو UUID غير صالح');
+   const invoiceNumber=nonempty(b?.invoiceNumber,'رقم فاتورة 386',150);
+   const issuedAt=nonempty(b?.issuedAt,'تاريخ ووقت الفاتورة',50);
+   ensure(!Number.isNaN(Date.parse(issuedAt)),'تاريخ ووقت الإصدار غير صالح');
+   ensure(typeof b?.originalXml==='string'&&b.originalXml.length>0&&b.originalXml.length<=500000,'محتوى XML الأصلي مطلوب ضمن حد 500 ألف حرف');
+   const originalXml:string=b.originalXml; // لا نغيّر الأصل قبل حفظ النص وحساب البصمة
+   const xmlHead=originalXml.trimStart();
+   ensure(xmlHead.startsWith('<?xml')||xmlHead.startsWith('<Invoice'),'يجب تقديم محتوى XML حقيقي؛ لا يُقبل نموذج الملخص');
+   ensure(!/<!DOCTYPE|<!ENTITY/i.test(originalXml),'عناصر DTD و ENTITY غير مسموحة');
+   const fingerprint=createHash('sha256').update(originalXml,'utf8').digest('hex');
+   return this.db.transaction(async c=>{
+     const p=await c.query(`SELECT p.classification,a.allocated_total::text FROM advance_tax_profiles p JOIN advance_payments a ON a.company_id=p.company_id AND a.id=p.advance_id WHERE p.company_id=$1 AND p.advance_id=$2 FOR UPDATE OF a`,[cid,id]);
+     ensure(p.rowCount&&p.rows[0].classification==='taxable_advance','يجب وجود دفعة عميل مصنفة خاضعة للضريبة');
+     ensure(moneyInput(p.rows[0].allocated_total,'الدفعات المسواة')===0n,'لا يمكن إضافة مرجع فاتورة أصلية بعد بدء التسوية');
+     const existing=await c.query('SELECT 1 FROM advance_invoice_evidence WHERE company_id=$1 AND advance_id=$2',[cid,id]);
+     if(existing.rowCount)throw new ConflictException('فاتورة 386 موثقة مسبقًا، ولا يمكن استبدال الأصل المؤرشف');
+     await c.query(`INSERT INTO advance_invoice_evidence(company_id,advance_id,invoice_number,invoice_uuid,issued_at,original_xml,original_sha256,recorded_by)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[cid,id,invoiceNumber,b.invoiceUuid,issuedAt,originalXml,fingerprint,user.id]);
+     await this.log(c,cid,user.id,'advance.invoice.external_evidence',id);
+     return {advanceId:id,invoiceNumber,originalSha256:fingerprint,externalEvidence:true,verifiedWithZatca:false};
+   });
+ }
+ async addPromotionalCredit(req:Request,cid:string,b:any){
+   const {user,role}=await this.core.allow(req,cid,true);
+   if(role!=='owner')throw new ForbiddenException('الرصيد الترويجي مخصص لمالك المنشأة');
+   ensure(isUuid(b?.contactId),'العميل غير صالح');
+   const amountValue=moneyInput(b?.amount,'الرصيد الترويجي',false),notes=optionalStr(b?.notes,1000),key=nonempty(b?.idempotencyKey,'مفتاح منع التكرار',150);
+   return this.db.transaction(async c=>{
+     const previous=await c.query('SELECT id,credit_amount::text FROM advance_promotional_credits WHERE company_id=$1 AND idempotency_key=$2',[cid,key]);
+     if(previous.rowCount)return {...previous.rows[0],duplicate:true};
+     const contact=await c.query('SELECT kind FROM contacts WHERE company_id=$1 AND id=$2',[cid,b.contactId]);
+     ensure(contact.rowCount&&['customer','both'].includes(contact.rows[0].kind),'الرصيد الترويجي يخص عميلاً موجودًا');
+     const r=await c.query(`INSERT INTO advance_promotional_credits(company_id,contact_id,credit_amount,notes,created_by,idempotency_key)
+       VALUES($1,$2,$3,$4,$5,$6) RETURNING id,credit_amount::text`,[cid,b.contactId,amount(amountValue),notes,user.id,key]);
+     await this.log(c,cid,user.id,'wallet.promo.created',r.rows[0].id);
+     return {...r.rows[0],cashReceived:false,bookedInLedger:false};
+   });
+ }
+ async requestAdvanceRefundReview(req:Request,cid:string,id:string,b:any){
+   const {user,role}=await this.core.allow(req,cid,true);
+   if(role!=='owner')throw new ForbiddenException('طلبات الاسترداد للمخولين فقط');
+   ensure(isUuid(id),'معرف الدفعة غير صالح');
+   const requested=moneyInput(b?.amount,'مبلغ طلب الاسترداد',false),reason=nonempty(b?.reason,'سبب الاسترداد',1000),key=nonempty(b?.idempotencyKey,'مفتاح منع التكرار',150);
+   return this.db.transaction(async c=>{
+     const previous=await c.query('SELECT id,status FROM advance_refund_reviews WHERE company_id=$1 AND idempotency_key=$2',[cid,key]);
+     if(previous.rowCount)return {...previous.rows[0],duplicate:true};
+     const advance=await c.query('SELECT kind,amount::text,allocated_total::text FROM advance_payments WHERE company_id=$1 AND id=$2 FOR UPDATE',[cid,id]);
+     ensure(advance.rowCount&&advance.rows[0].kind==='customer','الاسترداد النقدي المقترح لدفعات العملاء فقط');
+     const pending=await c.query("SELECT COALESCE(sum(requested_amount),0)::text AS total FROM advance_refund_reviews WHERE company_id=$1 AND advance_id=$2 AND status='needs_review'",[cid,id]);
+     const available=moneyInput(advance.rows[0].amount,'أصل الدفعة')-moneyInput(advance.rows[0].allocated_total,'المخصص')-moneyInput(pending.rows[0].total,'طلبات سابقة');
+     ensure(requested<=available,'الطلبات غير المنفذة تتجاوز رصيد الدفعة المتاح');
+     const result=await c.query(`INSERT INTO advance_refund_reviews(company_id,advance_id,requested_amount,reason,created_by,idempotency_key)
+       VALUES($1,$2,$3,$4,$5,$6) RETURNING id,status`,[cid,id,amount(requested),reason,user.id,key]);
+     await this.log(c,cid,user.id,'advance.refund.review_requested',result.rows[0].id);
+     return {...result.rows[0],refundExecuted:false,creditNoteIssued:false};
+   });
+ }
+ async advanceInvoiceReview(req:Request,cid:string,documentId:string){
+   await this.core.allow(req,cid);
+   ensure(isUuid(documentId),'رقم الفاتورة غير صالح');
+   const doc=await this.db.pool.query('SELECT id,document_no,grand_total::text FROM business_documents WHERE company_id=$1 AND id=$2',[cid,documentId]);
+   if(!doc.rowCount)throw new NotFoundException('الفاتورة غير موجودة');
+   const linked=await this.db.pool.query(`SELECT l.base_amount::text,l.tax_amount::text,l.gross_amount::text,l.tax_category,l.tax_rate_bps,
+       e.invoice_number,e.issued_at FROM advance_tax_allocation_links l JOIN advance_invoice_evidence e ON e.company_id=l.company_id AND e.advance_id=l.advance_id
+       WHERE l.company_id=$1 AND l.document_id=$2 ORDER BY l.created_at,l.allocation_id`,[cid,documentId]);
+   const ref:PrepaymentReference[]=linked.rows.map(x=>({invoiceNo:x.invoice_number,
+     issueDate:new Date(x.issued_at).toISOString().slice(0,10),issueTime:new Date(x.issued_at).toISOString().slice(11,19),category:x.tax_category,
+     rateBps:x.tax_rate_bps,base:moneyInput(x.base_amount,'أساس التسوية'),tax:moneyInput(x.tax_amount,'ضريبة التسوية'),gross:moneyInput(x.gross_amount,'التسوية')}));
+   const total=moneyInput(doc.rows[0].grand_total,'قيمة الفاتورة');
+   // Review result is NOT a complete UBL invoice: references and arithmetic only.
+   const review=reviewSettlement(String(doc.rows[0].document_no),total,ref);
+   return {...review,reviewXml:reviewXml(review)};
  }
  private async log(c:PoolClient,cid:string,uid:string,event:string,id:string){
    await c.query(`INSERT INTO audit_events(company_id,actor_id,event,object_id) VALUES($1,$2,$3,$4)`,[cid,uid,event,id]);
@@ -1121,6 +1265,12 @@ class CommerceController {
  @Get('advances') advances(@Req() q:Request,@Param('cid') c:string){return this.s.advances(q,c)}
  @Post('advances') createAdvance(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.createAdvance(q,c,b)}
  @Post('advances/:id/allocations') allocateAdvance(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string,@Body() b:any){return this.s.allocateAdvance(q,c,id,b)}
+ @Get('advance-tax/trace') advanceTaxTrace(@Req() q:Request,@Param('cid') c:string){return this.s.advanceTaxTrace(q,c)}
+ @Get('advance-tax/invoice/:documentId/review') advanceInvoiceReview(@Req() q:Request,@Param('cid') c:string,@Param('documentId') id:string){return this.s.advanceInvoiceReview(q,c,id)}
+ @Post('advances/:id/external-invoice') recordExternalInvoice(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string,@Body() b:any){return this.s.recordExternalAdvanceInvoice(q,c,id,b)}
+ @Post('advances/:id/refund-review') refundReview(@Req() q:Request,@Param('cid') c:string,@Param('id') id:string,@Body() b:any){return this.s.requestAdvanceRefundReview(q,c,id,b)}
+ @Post('wallet/promotional-credits') promotionalCredit(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.addPromotionalCredit(q,c,b)}
+ @Post('wallet/charge-attempts') chargeAttempt(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.recordWalletAttempt(q,c,b)}
  @Get('contacts') contacts(@Req() q:Request,@Param('cid') c:string){return this.s.contacts(q,c)}
  @Post('contacts') addContact(@Req() q:Request,@Param('cid') c:string,@Body() b:any){return this.s.addContact(q,c,b)}
  @Get('catalog') catalog(@Req() q:Request,@Param('cid') c:string){return this.s.catalog(q,c)}
