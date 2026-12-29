@@ -22,7 +22,6 @@ import Devices from './Devices';
 import Universe from './Universe';
 import {CrystalDashboard,ThemePicker,NewsCenter,InvoiceStudio} from './Crystal';
 import CommerceWorkspace from './commerce';
-import {Appearance,InvoiceStudioPlus,VatCalc} from './Studio';
 import AdvancePayments from './AdvancePayments';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -33,16 +32,13 @@ type Journal = {id:string;entry_date:string;memo:string;status:string;total:stri
 type TrialRow = {id:string;code:string;name:string;kind:string;debitBalance:string;creditBalance:string};
 type Trial = {asOf:string;rows:TrialRow[];totals:{debit:string;credit:string}};
 type Audit = {event:string;created_at:string;email:string};
-type Tab = 'invoice-templates' | 'invoice-archive' | 'vat-calc' | 'advances' | 'waem-diagrams' | 'jf-overview' | 'jf-cycles' | 'jf-map' | 'jf-registry' | 'jf-review' | 'jf-lab' | 'jf-sales' | 'jf-quotes' | 'jf-receipts' | 'jf-purchases' | 'jf-expenses' | 'jf-tax' | 'jf-subscriptions' | 'jf-closing' | 'waem-atlas' | 'waem-followups' | 'accounting-trace' | 'waem-innovations' | 'waem-scope' | 'waem-financial-hub' | 'waem-operations' | 'professional-quotes' | 'sector-settings' | 'sector-chart' | 'sector-projects' | 'sector-cash' | 'sector-group' | 'sector-treatments' | 'profile' | 'agent-admin' | 'guide' | 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
+type Tab = 'advances' | 'waem-diagrams' | 'jf-overview' | 'jf-cycles' | 'jf-map' | 'jf-registry' | 'jf-review' | 'jf-lab' | 'jf-sales' | 'jf-quotes' | 'jf-receipts' | 'jf-purchases' | 'jf-expenses' | 'jf-tax' | 'jf-subscriptions' | 'jf-closing' | 'waem-atlas' | 'waem-followups' | 'accounting-trace' | 'waem-innovations' | 'waem-scope' | 'waem-financial-hub' | 'waem-operations' | 'professional-quotes' | 'sector-settings' | 'sector-chart' | 'sector-projects' | 'sector-cash' | 'sector-group' | 'sector-treatments' | 'profile' | 'agent-admin' | 'guide' | 'news' | 'news-admin' | 'invoice-demo' | 'universe' | 'devices' | 'intelligence' | 'reports' | 'academy' | 'ledger' | 'services' | 'assistant' | 'dashboard' | 'accounts' | 'journals' | 'trial' | 'audit' | 'contacts' | 'catalog' | 'sales' | 'purchases' | 'financial' | 'aging' | 'bridge' | 'insights' | 'compliance' | 'settings';
 type Line = {accountId:string;debit:string;credit:string};
 const API = '/backend';
 const money = (v:string|number|undefined) => new Intl.NumberFormat('ar-SA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v||0));
 const today = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'});
 const AR_KINDS:Record<string,string>={asset:'أصول',liability:'التزامات',equity:'حقوق ملكية',income:'إيرادات',expense:'مصروفات'};
 const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
-  {key:'invoice-templates',icon:'🧾',label:'نماذج الفواتير',detail:'أربعة أشكال للفاتورة مع الطباعة وحفظ PDF'},
-  {key:'invoice-archive',icon:'🗄️',label:'أرشيف الفواتير',detail:'تخزين الفواتير وتصديرها واستعادتها'},
-  {key:'vat-calc',icon:'🧮',label:'حاسبة ضريبة القيمة المضافة',detail:'احتساب الضريبة من مبلغ شامل أو غير شامل'},
   {key:'waem-diagrams',icon:'📘',label:'مركز المعالجات المالية',detail:'المخططات والمعالجات المحاسبية الأصلية داخل ميزان جواهر'},
   ...FLOW_VIEWS.filter(v=>v.id!=='overview').map(v=>({key:('jf-'+v.id) as Tab,icon:v.icon,label:v.title,detail:'الشرح التفاعلي للمعالجات ضمن ميزان جواهر'})),
   {key:'waem-atlas',icon:'🧭',label:'أطلس القيود التفاعلي',detail:'أطلس أصلي داخل الصفحة، يوضح التفرعات وأثر القيود والتقارير'},
@@ -90,7 +86,7 @@ const NAV:{key:Tab;icon:string;label:string;detail:string}[] = [
   {key:'compliance',icon:'◇',label:'الامتثال والضريبة',detail:'حالة ربط ZATCA'},
   {key:'settings',icon:'⚙',label:'الفترات المالية',detail:'الإعدادات المالية'}
 ];
-const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'استوديو الفواتير',keys:['invoice-templates','invoice-archive','vat-calc']},{title:'المبيعات والتشغيل',keys:['advances','waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['waem-innovations','waem-scope','waem-operations','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
+const GROUPS:{title:string;keys:Tab[]}[]=[{title:'نظرة عامة',keys:['dashboard','news','universe','intelligence','assistant','services','academy']},{title:'المبيعات والتشغيل',keys:['advances','waem-followups','waem-financial-hub','professional-quotes','sector-projects','sales','invoice-demo','purchases','contacts','catalog']},{title:'مركز المخططات والمعالجات المحاسبية',keys:['waem-diagrams','jf-cycles','jf-map','jf-registry','jf-review','jf-lab']},{title:'مرجع النظام — المعالجات',keys:['waem-innovations','waem-scope','waem-operations','jf-sales','jf-quotes','jf-receipts','jf-purchases','jf-expenses','jf-tax','jf-subscriptions','jf-closing']},{title:'المحاسبة',keys:['waem-atlas','accounting-trace','sector-chart','sector-treatments','accounts','journals','ledger','trial','aging']},{title:'التقارير والرقابة',keys:['sector-group','sector-cash','reports','financial','insights','audit','compliance']},{title:'التكامل والإعدادات',keys:['sector-settings','devices','bridge','guide','profile','agent-admin','settings','news-admin']}];
 async function request<T=any>(path:string,init:RequestInit={}):Promise<T>{
   const response=await fetch(`${API}${path}`,{
     ...init, credentials:'include', cache:'no-store',
@@ -213,7 +209,7 @@ export default function Home(){
       <div className="auth-features"><span>القيود اليومية</span><span>مذكرة الفريق</span><span>أكاديمية جواهر</span></div></div>
       
     </div>
-    <div className="auth-panel"><Appearance/><form className="auth-form" onSubmit={authenticate}>
+    <div className="auth-panel"><form className="auth-form" onSubmit={authenticate}>
       <div className="mobile-brand"><b>ميزان جواهر</b></div>
       <div className="eyebrow">بوابة المنشأة</div><h2>{authMode==='register'?'أنشئي مساحة عملك':'مرحبًا بعودتك'}</h2>
       <p>{authMode==='register'?'أنشئي حسابك لفتح مساحة عمل للمنشأة.':'سجّلي الدخول للوصول إلى حسابات منشأتك ومهام الفريق.'}</p>
@@ -249,7 +245,7 @@ export default function Home(){
       <div className="breadcrumb"><b>{currentTitle}</b></div>
       <div className="pop-wrap top-search"><input ref={searchRef} type="search" placeholder="ابحثي عن صفحة…  Ctrl+K" aria-label="البحث في الصفحات" value={query} onChange={e=>{setQuery(e.target.value);setMenu('')}} onKeyDown={e=>{if(e.key==='Enter'&&found[0])open(found[0].key)}}/>
         {query.trim()&&<div className="pop">{found.map(p=><button type="button" key={p.key} onClick={()=>open(p.key)}><span>{p.icon}</span>{p.label}</button>)}{!found.length&&<p>لا توجد صفحة بهذا الاسم</p>}</div>}</div>
-      <div className="top-actions"><Appearance/>
+      <div className="top-actions"><ThemePicker/>
         {canWrite&&<div className="pop-wrap"><button type="button" className="icon-btn add-btn" aria-expanded={menu==='add'} onClick={()=>flip('add')}>＋ جديد</button>{menu==='add'&&<div className="pop"><button type="button" onClick={()=>{open('journals');setShowJournal(true)}}>قيد يومية</button><button type="button" onClick={()=>{open('accounts');setShowAccount(true)}}>حساب في الدليل</button><button type="button" onClick={()=>open('sales')}>فاتورة مبيعات</button><button type="button" onClick={()=>open('purchases')}>مشتريات</button>{company?.role==='owner'&&<button type="button" onClick={()=>open('news-admin')}>خبر جديد</button>}</div>}</div>}
         <div className="pop-wrap"><button type="button" className="icon-btn" aria-label="التنبيهات" aria-expanded={menu==='alerts'} onClick={()=>flip('alerts')}>🔔{dashboard.draft_journals>0&&<em className="badge">{dashboard.draft_journals}</em>}</button>{menu==='alerts'&&<div className="pop"><button type="button" onClick={()=>open('journals')}>{dashboard.draft_journals>0?`قيود مسودة تنتظر الترحيل: ${dashboard.draft_journals}`:'لا توجد قيود مسودة'}</button><button type="button" onClick={()=>open('news')}>أخبار المنشأة</button></div>}</div>
         <div className="pop-wrap"><button type="button" className="account-identity" aria-expanded={menu==='account'} onClick={()=>flip('account')}><span className="account-pill">{user.display_name?.[0]||'♙'}</span><span><b>{user.display_name||'أكمل ملفك الشخصي'}</b><small>{user.job_title||roles[company?.role||'']||'عضو المنصة'}</small></span><span aria-hidden="true">⌄</span></button>{menu==='account'&&<div className="pop"><button type="button" onClick={()=>open('profile')}>ملفي الشخصي</button><button type="button" onClick={()=>open('devices')}>ربط الطابعات</button><a href="/suite/index.html">مساحات العمل</a><button type="button" onClick={signOut}>تسجيل الخروج</button></div>}</div>
@@ -319,8 +315,6 @@ export default function Home(){
       {tab==='audit'&&<section className="panel full-panel"><div className="panel-heading"><div><h3>سجل التدقيق</h3><p>تاريخ إنشاء الحسابات والقيود والترحيل</p></div><span className="env-label">آخر 50 حدثًا</span></div>
       {audit.length?<div className="audit-list">{audit.map((a,i)=><div key={i} className="audit-row"><span className="audit-bullet">●</span><div><b>{a.event==='journal.posted'?'ترحيل قيد يومية':a.event==='journal.drafted'?'إنشاء مسودة قيد':a.event==='account.created'?'إضافة حساب':a.event==='company.created'?'إنشاء منشأة':a.event}</b><small>{a.email}</small></div><time>{new Date(a.created_at).toLocaleString('ar-SA')}</time></div>)}</div>:<Empty title="لا توجد أحداث" description="ستظهر العمليات المالية المسجلة هنا."/>}</section>}
       {company&&(['contacts','catalog','sales','purchases','financial','aging','bridge','insights','compliance','settings'] as Tab[]).includes(tab)&&<CommerceWorkspace key={company.id+':'+tab} companyId={company.id} canWrite={canWrite} tab={tab as any} isOwner={company?.role==='owner'} notify={setNotice}/>}
-      {(tab==='invoice-templates'||tab==='invoice-archive')&&company&&<InvoiceStudioPlus key={company.id+tab} cid={company.id} view={tab==='invoice-archive'?'archive':'design'} go={go}/>}
-      {tab==='vat-calc'&&<VatCalc/>}
       <nav className="page-links" aria-label="التنقل بين الصفحات">{prevPage?<button type="button" onClick={()=>open(prevPage.key)}><small>الصفحة السابقة</small><b>{prevPage.label}</b></button>:<span/>}{nextPage&&<button type="button" className="next" onClick={()=>open(nextPage.key)}><small>الصفحة التالية</small><b>{nextPage.label}</b></button>}</nav>
       <footer className="app-footer">© ميزان جواهر · إصدار 1.0  · تنفيذ بأيدٍ سعودية - فكرة جواهر المالكي - تنفيذ وبرمجة يحيى حمدي</footer>
       </main></div>
